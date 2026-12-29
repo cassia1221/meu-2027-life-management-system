@@ -1,0 +1,7 @@
+/dados/
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.local
+meu-2027-backup*.json
