@@ -4,4 +4,6 @@ dist/
 test-results/
 playwright-report/
 *.local
+.env
+menos-feed-backup*.json
 meu-2027-backup*.json

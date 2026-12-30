@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'csp', apply: 'build', transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }] },
     VitePWA({
       registerType: 'prompt',
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], cleanupOutdatedCaches: true, navigateFallbackDenylist: [/\/menos-feed(\/|$)/] },
       manifest: {
         id: './', name: 'Meu 2027', short_name: 'Meu 2027', description: 'Aplicativo pessoal de planejamento.', lang: 'pt-BR',
         start_url: './', scope: './', display: 'standalone', background_color: '#0f3d42', theme_color: '#0f3d42',

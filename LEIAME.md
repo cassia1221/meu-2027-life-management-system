@@ -1,5 +1,7 @@
 # Meu 2027
 
+Este repositório guarda dois aplicativos independentes: o **Meu 2027**, descrito abaixo, e o **Menos Feed, Mais Vida**, de cultura e vida fora da tela, descrito em [menos-feed/LEIAME.md](menos-feed/LEIAME.md). Cada um tem ícone, dados e funcionamento sem internet próprios.
+
 Aplicativo pessoal de planejamento. Funciona no celular e no computador, inclusive sem internet. Não há servidor, conta nem senha: tudo o que você registra fica guardado só no aparelho.
 
 ## Abrir e instalar no celular
