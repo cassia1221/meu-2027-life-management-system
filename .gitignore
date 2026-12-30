@@ -7,3 +7,6 @@ playwright-report/
 .env
 menos-feed-backup*.json
 meu-2027-backup*.json
+# Comandos com informações pessoais
+PROMPT*.md
+*PROMPT-Meu-2027*.md

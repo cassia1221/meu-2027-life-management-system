@@ -1,64 +1,79 @@
-export type Marca = '' | '1' | boolean | undefined;
-export const ligado = (m: unknown) => m === '1' || m === true || m === 1;
+import type { Dia } from './datas';
 
-export type Etapa = { q: number; texto: string; feito: boolean };
-export type Situacao = 'ativa' | 'pausada' | 'abandonada';
-export type Fonte = '' | 'reserva' | 'horas' | 'questoes' | 'revisoes';
-export type Meta = {
-  id: string; titulo: string; pilar: string; ancora: boolean; tipo: 'numero' | 'etapas';
-  alvo: number; atual: number; fonte: Fonte; unidade: string; indicador: string; proxima: string;
-  acomp: string; inicio: string; prazo: string; status: Situacao; trims: Etapa[];
-};
-/** `hist` guarda a configuração vigente a partir de cada segunda-feira, para que mudanças não alterem semanas passadas. */
-export type VersaoHabito = { de: string; alvo: number; min: number; off: Marca };
-export type Habito = { id: string; nome: string; pilar: string; alvo: number; min: number; off: Marca; hist?: VersaoHabito[] };
-export type Tarefa = { id: string; texto: string; data: string; pilar: string; feito: boolean; evento: Marca; em?: number };
-export type ItemRotina = { id: string; h: string; texto: string; min: Marca };
-export type Modo = 'normal' | 'minima';
-export type Semana = { foco?: string; modo?: Modo };
-export type Cfg = { estudoSem?: number; reservaIni?: number; tetos?: Record<string, number>; visao?: Record<string, string> };
-
-export type Compra = { id?: string; texto: string; valor: unknown; t: number; res?: string; resEm?: number };
-export type Sessao = { id?: string; data: string; min: unknown; d?: string; tema?: string; q?: unknown; a?: unknown };
-export type Consulta = { id: string; texto: string; data: string; feito: boolean };
-export type RegistroSaude = { mov?: unknown; sono?: unknown; energia?: unknown; humor?: unknown };
-
+/* Formato dos dados. É o mesmo do arquivo de backup: uma chave por assunto, com { v: valor, t: milissegundos }. */
 export type Entrada = { v: unknown; t: number; [extra: string]: unknown };
 export type Dados = Record<string, Entrada>;
 
-export const PILARES: { id: string; nome: string }[] = [
-  { id: 'saude', nome: 'Saúde física e mental' },
-  { id: 'familia', nome: 'Família e relacionamento' },
-  { id: 'carreira', nome: 'Carreira jurídica' },
-  { id: 'concurso', nome: 'Concursos e estudo' },
-  { id: 'financas', nome: 'Finanças e patrimônio' },
-  { id: 'renda', nome: 'Novas fontes de renda' },
-  { id: 'pessoal', nome: 'Desenvolvimento pessoal' },
-  { id: 'lazer', nome: 'Lazer e espiritualidade' },
-];
-export const nomePilar = (id: string) => PILARES.find((p) => p.id === id)?.nome ?? 'Sem pilar';
+export type Marca = '' | '1' | boolean | undefined;
+export const ligado = (m: unknown) => m === '1' || m === true || m === 1;
 
-export const MAX_ANCORAS = 3;
-export const MAX_HABITOS = 6;
-export const MAX_TAREFAS_DIA = 3;
+export type Situacao = 'ativa' | 'pausada' | 'abandonada';
+export type Etapa = { q: number; texto: string; feito: boolean };
+export type Fonte = '' | 'reserva' | 'horas' | 'questoes' | 'revisoes';
+export type Meta = {
+  id: string; titulo: string; pilar: string; ancora: boolean; status: Situacao; tipo: 'numero' | 'etapas';
+  alvo: number; atual: number; fonte: Fonte; unidade: string; indicador: string; proxima: string; acomp: string;
+  inicio: Dia; prazo: Dia; trims: Etapa[];
+};
+/** `hist` guarda alvo, piso e situação a partir de cada segunda-feira: mudar um hábito não altera semanas passadas. */
+export type VersaoHabito = { de: Dia; alvo: number; min: number; off: Marca };
+export type Habito = { id: string; nome: string; pilar: string; alvo: number; min: number; off: Marca; hist?: VersaoHabito[] };
+export type Tarefa = { id: string; texto: string; data: string; pilar: string; feito: boolean; evento: Marca; em?: number };
+export type ItemRotina = { id: string; h: string; texto: string; min: Marca };
+export type Semana = { foco?: string; modo?: string; fiz?: string; travou?: string; proxima?: string; semExtra?: string };
+/* Backups antigos podem trazer estes itens sem `id`; por isso a posição na lista é a referência. */
+export type Compra = { id?: string; texto: string; valor: number; t: number; res?: string };
+export type Sessao = { id?: string; data: string; min: number; d?: string; tema?: string; q?: number; a?: number };
+export type Consulta = { id: string; texto: string; data: string; feito: boolean };
+export type Cfg = { estudoSem?: number; reservaIni?: number; tetos?: Record<string, number>; visao?: Record<string, string> };
 
+export const SITUACOES = [
+  ['a fazer', 'A fazer'], ['feita', 'Feita'], ['vaga aberta', 'Vaga aberta'], ['entrevista', 'Entrevista'], ['proposta', 'Proposta'], ['encerrada', 'Encerrada'],
+] as const;
+export type SituacaoContato = (typeof SITUACOES)[number][0];
+export type Contato = { id: string; data: string; gabinete: string; situacao: SituacaoContato };
+export type Proposta = { id: string; data: string; gabinete: string; liquido: number };
+export type Contrato = { id: string; data: string; descricao: string; liquido: number };
+/** `caminho` e `inicio` registram a decisão tomada. */
+export type Carreira = {
+  fimResidencia?: Dia; blocoDia?: string; blocoHora?: string; contatos?: Contato[]; propostas?: Proposta[];
+  preparo?: string[]; contratos?: Contrato[]; caminho?: '' | 'A' | 'B'; inicio?: string;
+};
+export const PREPARO = [
+  ['inventario', 'Inventário fictício completo'], ['oab', 'Situação na OAB'], ['custos', 'Custos de abertura'],
+  ['honorarios', 'Honorários'], ['roteiro', 'Roteiro de documentos com modelos'],
+] as const;
+
+export const PILARES = [
+  ['saude', 'Saúde física e mental'], ['familia', 'Família e relacionamento'], ['carreira', 'Carreira jurídica'], ['concurso', 'Concursos e estudo'],
+  ['financas', 'Finanças e patrimônio'], ['renda', 'Novas fontes de renda'], ['pessoal', 'Desenvolvimento pessoal'], ['lazer', 'Lazer e espiritualidade'],
+] as const;
+export const nomePilar = (id: string) => PILARES.find((p) => p[0] === id)?.[1] ?? 'Sem pilar';
+
+export const LIMITE = { metas: 6, ancoras: 3, habitos: 6, tarefas: 3 };
+export const PISO_RENDA = 10000;
+export const ALVO_CONTRATOS = 30000;
+export const ALVO_CONVERSAS = 3;
+
+/* Leitura */
 export function valor<T>(d: Dados, chave: string, padrao: T): T {
   const e = Object.hasOwn(d, chave) ? d[chave] : undefined;
-  return e && e.v != null ? (e.v as T) : padrao;
+  return e?.v == null ? padrao : (e.v as T);
 }
-const VAZIO: never[] = [];
-export const metas = (d: Dados) => valor<Meta[]>(d, 'goals', VAZIO);
-export const habitos = (d: Dados) => valor<Habito[]>(d, 'habits', VAZIO);
-export const tarefas = (d: Dados) => valor<Tarefa[]>(d, 'tasks', VAZIO);
-export const rotina = (d: Dados) => valor<ItemRotina[]>(d, 'routine', VAZIO);
-export const compras = (d: Dados) => valor<Compra[]>(d, 'wish', VAZIO);
-export const sessoes = (d: Dados) => valor<Sessao[]>(d, 'study', VAZIO);
-export const consultas = (d: Dados) => valor<Consulta[]>(d, 'consult', VAZIO);
+export const metas = (d: Dados) => valor<Meta[]>(d, 'goals', []);
+export const habitos = (d: Dados) => valor<Habito[]>(d, 'habits', []);
+export const tarefas = (d: Dados) => valor<Tarefa[]>(d, 'tasks', []);
+export const rotina = (d: Dados) => valor<ItemRotina[]>(d, 'routine', []);
 export const cfg = (d: Dados) => valor<Cfg>(d, 'cfg', {});
-export const semana = (d: Dados, segunda: string) => valor<Semana>(d, `week-${segunda}`, {});
-export const modoDa = (d: Dados, segunda: string): Modo => (semana(d, segunda).modo === 'minima' ? 'minima' : 'normal');
+export const semanaDe = (d: Dados, segunda: Dia) => valor<Semana>(d, `week-${segunda}`, {});
+export const ehMinima = (d: Dados, segunda: Dia) => semanaDe(d, segunda).modo === 'minima';
+export const sessoes = (d: Dados) => valor<Sessao[]>(d, 'study', []);
+export const compras = (d: Dados) => valor<Compra[]>(d, 'wish', []);
+export const consultas = (d: Dados) => valor<Consulta[]>(d, 'consult', []);
+export const carreira = (d: Dados) => valor<Carreira>(d, 'carreira', {});
 
-/** Aceita número ou texto digitado no formato brasileiro ("1.250,50"). */
+/* Números */
+/** Aceita número ou texto no formato brasileiro ("1.250,50"). */
 export function numero(x: unknown): number {
   if (typeof x === 'number') return Number.isFinite(x) ? x : 0;
   if (typeof x !== 'string') return 0;
@@ -69,11 +84,8 @@ export function numero(x: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 const real = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const dec = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 export const emReais = (n: number) => real.format(n).replace(/\s/g, '\u00a0');
-export const emNumero = (n: number) => dec.format(n);
+export const emNumero = (n: number) => decimal.format(n);
 export const emPct = (f: number) => `${Math.round(f * 100)}%`;
-export const deAlvo = (n: number, alvo: number, unidade: string) =>
-  `${unidade === 'reais' ? emReais(n) : emNumero(n)} de ${comUnidade(alvo, unidade)}`;
-export const comUnidade = (n: number, unidade: string) =>
-  unidade === 'reais' ? emReais(n) : `${emNumero(n)}${unidade ? ' ' + unidade : ''}`;
+export const plural = (n: number, um: string, varios: string) => `${emNumero(n)} ${n === 1 ? um : varios}`;

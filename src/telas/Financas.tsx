@@ -1,172 +1,113 @@
-import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { decidirCompra, excluirCompra, mudarFin, novoId, reabrirCompra, salvarCompra } from '../nucleo/acoes';
-import { MESES, liberaEm, podeComprar, reservaAte, resumoMes, tetoDoMes, valorDesistido } from '../nucleo/calculos';
-import { ANO, dataCurta, deDate, mesDe, nomeMes, trimestreDe } from '../nucleo/datas';
+import { useState } from 'react';
+import { decidirCompra, excluirCompra, mudarMes, novoId, reabrirCompra, salvarCompra } from '../nucleo/acoes';
+import { MESES, liberaEm, mesFinanceiro, mesesCobertos, reservaAcumulada, tetoDoMes, textoMeses, valorDesistido } from '../nucleo/calculos';
+import { mesDe, nomeMes } from '../nucleo/datas';
 import { useDados } from '../nucleo/loja';
-import { cfg, compras, emReais, numero, valor, type Compra, type Dados } from '../nucleo/tipos';
-import { Dinheiro } from '../ui/Dinheiro';
+import { compras, emNumero, emReais, numero, valor, type Compra } from '../nucleo/tipos';
 import { Folha } from '../ui/Folha';
-import { Campo, Entrada, Secao, Vazio } from '../ui/pecas';
 import { useHoje } from '../ui/hoje';
+import { Dobra, Entrada, Navegar, Secao, Texto, Vazio } from '../ui/elementos';
 import { ir } from '../ui/rota';
-import { Navegar } from './Agenda';
+
+const CAMPOS = [['renda', 'Renda líquida'], ['fixos', 'Financiamentos e fixos'], ['cartao', 'Fatura do cartão'], ['outros', 'Outros gastos'], ['reserva', 'Valor guardado']] as const;
+const curto = (m: string) => nomeMes(m).slice(0, 3).toLowerCase();
+const escrito = (v: unknown) => (v == null || v === '' ? '' : numero(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 export function Financas({ arg }: { arg?: string }) {
-  const d = useDados();
-  const atual = mesDe(useHoje());
-  const mes = arg && MESES.includes(arg) ? arg : MESES.includes(atual) ? atual : atual < ANO ? MESES[0] : MESES[11];
-  const f = valor<Record<string, unknown>>(d, `fin-${mes}`, {});
-  const r = resumoMes(d, mes);
-  const i = MESES.indexOf(mes);
-  const padrao = numero(cfg(d).tetos?.[String(trimestreDe(mes + '-01'))]);
-  const ver = (n: number) => { if (MESES[i + n]) ir(`/financas/${MESES[i + n]}`); };
-  const campo = (rotulo: string, c: string) => <Dinheiro key={mes + c} rotulo={rotulo} valor={f[c]} mudar={(v) => mudarFin(mes, c, v)} />;
+  const d = useDados(), hoje = useHoje();
+  const mes = MESES.find((m) => m === arg) ?? MESES.find((m) => m === mesDe(hoje)) ?? MESES[0], i = MESES.indexOf(mes);
+  const f = valor<Record<string, unknown>>(d, `fin-${mes}`, {}), r = mesFinanceiro(d, mes), cobre = mesesCobertos(d);
+  const vai = (n: number) => (MESES[i + n] ? () => ir(`/financas/${MESES[i + n]}`) : undefined);
+  const teto = tetoDoMes(d, mes);
   return (
     <>
-      <header className="titulo"><h1>Finanças</h1></header>
-      <div className="conteudo estreito">
-        <Navegar titulo={nomeMes(mes)} antes={() => ver(-1)} depois={() => ver(1)} inicio={i === 0} fim={i === 11} />
-        <dl className="numeros quatro" aria-label="Resumo do mês">
-          <Numero nome="Saídas" v={r?.saidas} />
-          <Numero nome="Sobra" v={r?.sobra} nota={r ? (r.sobra < 0 ? 'Saiu mais do que entrou' : r.guardado ? 'Já descontado o valor guardado' : undefined) : undefined} alerta={!!r && r.sobra < 0} />
-          <Numero nome={r?.folga != null && r.folga < 0 ? 'Cartão acima do teto' : 'Folga no cartão'} v={r?.folga == null ? undefined : Math.abs(r.folga)} vazio={r && !r.teto ? 'Sem teto' : 'Sem fatura'}
-            nota={tetoDoMes(d, mes) ? `Teto de ${emReais(tetoDoMes(d, mes))}` : undefined} alerta={r?.folga != null && r.folga < 0} />
-          <Numero nome="Reserva acumulada" v={reservaAte(d, mes)} nota={`Até ${nomeMes(mes).split(' ')[0].toLowerCase()}`} />
-        </dl>
-        <Secao titulo="Lançamentos do mês">
-          <div className="campos">
-            {campo('Renda líquida', 'renda')}
-            {campo('Financiamentos e fixos', 'fixos')}
-            {campo('Fatura do cartão', 'cartao')}
-            {campo('Outros gastos', 'outros')}
-            {campo('Valor guardado', 'reserva')}
-            <Dinheiro key={mes + 'teto'} rotulo="Teto do cartão" valor={f.teto} mudar={(v) => mudarFin(mes, 'teto', v)} placeholder={padrao ? padrao.toLocaleString('pt-BR') : ''} dica={padrao ? 'Vazio usa o do trimestre.' : undefined} />
-          </div>
-        </Secao>
-        <Campo rotulo="Nota do mês" dica="Tudo nesta tela é salvo enquanto você digita.">
-          {(a) => <textarea {...a} rows={2} value={String(f.nota ?? '')} onChange={(e) => mudarFin(mes, 'nota', e.target.value)} />}
-        </Campo>
-        <Fila d={d} />
-        <Grafico d={d} mes={mes} />
-      </div>
+      <header><h1>Finanças</h1></header>
+      <Navegar titulo={nomeMes(mes)} antes={vai(-1)} depois={vai(1)} />
+      <dl className="quatro" aria-label="Resumo do mês">
+        <div><dt>Saídas</dt><dd>{r ? emReais(r.saidas) : 'Sem registro'}</dd></div>
+        <div><dt>{r && r.sobra < 0 ? 'Faltou' : 'Sobra'}</dt><dd className={r && r.sobra < 0 ? 'alerta' : ''}>{r ? emReais(Math.abs(r.sobra)) : 'Sem registro'}</dd></div>
+        <div><dt>{r?.folga == null ? 'Cartão' : r.folga < 0 ? 'Cartão acima do teto' : 'Folga no cartão'}</dt><dd className={r?.folga != null && r.folga < 0 ? 'alerta' : ''}>{!r ? 'Sem registro' : r.folga === null ? 'Sem teto' : emReais(Math.abs(r.folga))}</dd></div>
+        <div><dt>Reserva acumulada</dt><dd>{emReais(reservaAcumulada(d))}</dd></div>
+      </dl>
+      <p className="nota">{cobre === null ? 'Preencha um mês para saber quantos meses de despesas a reserva cobre.' : `A reserva cobre ${textoMeses(cobre)} de despesas.`}</p>
+      <Secao titulo="Lançamentos do mês">
+        <div className="dois">
+          {CAMPOS.map(([c, nome]) => <Dinheiro key={mes + c} rotulo={nome} atual={f[c]} mudar={(v) => mudarMes(mes, c, v)} />)}
+          <Dinheiro key={`${mes}teto`} rotulo="Teto do cartão" atual={f.teto} vazio={escrito(teto || null)} mudar={(v) => mudarMes(mes, 'teto', v)} />
+        </div>
+        <Texto rotulo="Nota do mês" dica="Salvo enquanto você digita." value={String(f.nota ?? '')} onChange={(e) => mudarMes(mes, 'nota', e.target.value)} />
+      </Secao>
+      <Grafico mes={mes} />
+      <Fila />
     </>
   );
 }
-function Numero({ nome, v, nota, vazio = 'Sem lançamento', alerta }: { nome: string; v?: number; nota?: string; vazio?: string; alerta?: boolean }) {
-  return <div className={alerta ? 'alerta' : ''}><dt>{nome}</dt><dd className="valor">{v === undefined ? <span className="sem">{vazio}</span> : emReais(v)}{nota && <small>{nota}</small>}</dd></div>;
+function Dinheiro({ rotulo, atual, vazio, mudar }: { rotulo: string; atual: unknown; vazio?: string; mudar: (v: number | null) => void }) {
+  const [t, setT] = useState<string | null>(null);
+  return <Entrada rotulo={rotulo} inputMode="decimal" placeholder={vazio || '0,00'} value={t ?? escrito(atual)} onBlur={() => setT(null)}
+    onFocus={() => setT(escrito(atual))}
+    onChange={(e) => { setT(e.target.value); mudar(/\d/.test(e.target.value) ? Math.abs(numero(e.target.value)) : null); }} />;
 }
-
-/* Gráfico anual. Tocar em um mês abre o mês; a tabela traz os mesmos valores. */
-const curto = (n: number) => (n >= 1000 ? `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : String(n));
-function topo(n: number) {
-  const p = 10 ** Math.floor(Math.log10(Math.max(n, 1)));
-  return [1, 2, 4, 6, 8, 10].map((x) => x * p).find((x) => x >= n)!;
-}
-function Grafico({ d, mes }: { d: Dados; mes: string }) {
-  const [foco, setFoco] = useState<string | null>(null);
-  const l = MESES.map((m) => ({ m, r: resumoMes(d, m) }));
-  const com = l.filter((x) => x.r);
-  const max = topo(Math.max(...com.flatMap((x) => [x.r!.renda, x.r!.saidas]), 1));
-  const visto = l.find((x) => x.m === (foco ?? mes))!;
+/** Arredonda o topo da escala para um número limpo. */
+const topo = (n: number) => { const p = 10 ** Math.floor(Math.log10(n)); return [1, 2, 3, 4, 5, 6, 8, 10].map((x) => x * p).find((x) => x >= n)!; };
+function Grafico({ mes }: { mes: string }) {
+  const d = useDados(), l = MESES.map((m) => ({ m, x: mesFinanceiro(d, m) })), sel = l.find((y) => y.m === mes)!.x;
+  const max = Math.max(0, ...l.flatMap(({ x }) => (x ? [x.renda, x.saidas] : [])));
+  if (!max) return <Secao titulo="Renda e saídas no ano"><Vazio>O gráfico aparece depois do primeiro mês preenchido.</Vazio></Secao>;
+  const t = topo(max);
   return (
     <Secao titulo="Renda e saídas no ano">
-      {!com.length ? <Vazio>O gráfico aparece depois do primeiro mês lançado.</Vazio> : (
-        <>
-          <p className="legenda">{nomeMes(visto.m)}: {visto.r ? `renda de ${emReais(visto.r.renda)} e saídas de ${emReais(visto.r.saidas)}.` : 'sem lançamento.'}</p>
-          <p className="legenda-g"><span>Renda</span><span>Saídas</span></p>
-          <div className="grafico" aria-hidden="true">
-            <div className="eixo">{[0, max / 2, max].map((v) => <span key={v} style={{ bottom: `${(v / max) * 100}%` }}>{curto(v)}</span>)}</div>
-            <div className="plot" onPointerLeave={() => setFoco(null)}>
-              {l.map(({ m, r }) => (
-                <div key={m} className={'coluna' + (m === mes ? ' sel' : '')} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setFoco(m); }} onClick={() => ir(`/financas/${m}`)}>
-                  <div>{r && <><i style={{ height: `${(r.renda / max) * 100}%` }} /><i style={{ height: `${(r.saidas / max) * 100}%` }} /></>}</div>
-                  <span>{nomeMes(m).charAt(0)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <details>
-            <summary>Ver em tabela</summary>
-            <table>
-              <thead><tr><th scope="col">Mês</th><th scope="col">Renda</th><th scope="col">Saídas</th></tr></thead>
-              <tbody>{com.map(({ m, r }) => <tr key={m}><th scope="row">{nomeMes(m).split(' ')[0]}</th><td>{emReais(r!.renda)}</td><td>{emReais(r!.saidas)}</td></tr>)}</tbody>
-            </table>
-          </details>
-        </>
-      )}
+      <p className="legenda"><span><i className="renda" />Renda{sel && ` ${emReais(sel.renda)}`}</span><span><i className="saida" />Saídas{sel && ` ${emReais(sel.saidas)}`}</span></p>
+      <p className="nota">{sel ? `Valores de ${nomeMes(mes).toLowerCase()}. Toque em outro mês para ver o dele.` : `Sem registro em ${nomeMes(mes).toLowerCase()}. Toque em um mês para vê-lo.`}</p>
+      <div className="grafico">
+        <small className="teto-eixo">R$ {emNumero(t)}</small>
+        <div className="colunas-mes" role="img" aria-label="Renda e saídas por mês. Os valores estão na tabela abaixo.">
+          {l.map(({ m, x }) => <div key={m} className={m === mes ? 'sel' : ''} title={x ? `${nomeMes(m)}: renda ${emReais(x.renda)}, saídas ${emReais(x.saidas)}` : `${nomeMes(m)}: sem registro`} onClick={() => ir(`/financas/${m}`)}>{x && <><i className="renda" style={{ height: `${(x.renda / t) * 100}%` }} /><i className="saida" style={{ height: `${(x.saidas / t) * 100}%` }} /></>}</div>)}
+        </div>
+        <div className="eixo" aria-hidden="true">{l.map(({ m }) => (m === mes ? <b key={m}>{curto(m)[0].toUpperCase()}</b> : <span key={m}>{curto(m)[0].toUpperCase()}</span>))}</div>
+      </div>
+      <Dobra titulo="Ver em tabela">
+        <table><thead><tr><th scope="col">Mês</th><th scope="col">Renda</th><th scope="col">Saídas</th><th scope="col">Guardado</th></tr></thead>
+          <tbody>{l.filter(({ x }) => x).map(({ m, x }) => <tr key={m}><th scope="row">{curto(m)}</th>{[x!.renda, x!.saidas, x!.guardado].map((n, j) => <td key={j}>{n.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>)}</tr>)}</tbody></table>
+      </Dobra>
     </Secao>
   );
 }
-
-/* Fila de compras */
-function useAgora() {
-  const [n, setN] = useState(Date.now);
-  useEffect(() => {
-    const f = () => setN(Date.now());
-    const i = setInterval(f, 30000);
-    document.addEventListener('visibilitychange', f);
-    return () => { clearInterval(i); document.removeEventListener('visibilitychange', f); };
-  }, []);
-  return n;
-}
-const quando = (ms: number) => { const x = new Date(ms); return `${dataCurta(deDate(x))}, às ${x.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
-function Fila({ d }: { d: Dados }) {
-  const agora = useAgora();
-  const [edita, setEdita] = useState<{ i: number | null; c: Compra } | null>(null);
-  const todas = compras(d).map((c, i) => ({ c, i }));
-  const espera = todas.filter((x) => !x.c.res).sort((a, b) => liberaEm(a.c) - liberaEm(b.c));
-  const decididas = todas.filter((x) => x.c.res).sort((a, b) => (b.c.resEm ?? b.c.t) - (a.c.resEm ?? a.c.t));
-  const desistido = valorDesistido(compras(d));
+function Fila() {
+  const d = useDados();
+  useHoje(); // atualiza a tela na virada do dia
+  const agora = Date.now(), l = compras(d).map((c, i) => ({ c, i }));
+  const [aberta, setAberta] = useState<{ c: Compra; i: number | null } | null>(null);
+  const espera = l.filter((x) => !x.c.res).sort((a, b) => liberaEm(a.c) - liberaEm(b.c)), decididas = l.filter((x) => x.c.res).reverse(), desistido = valorDesistido(compras(d));
+  const quando = (c: Compra) => new Date(liberaEm(c)).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).replace(',', ', às');
   return (
-    <Secao titulo="Fila de compras" acao={<button type="button" className="icone" aria-label="Nova compra na fila" onClick={() => setEdita({ i: null, c: { id: novoId('w'), texto: '', valor: 0, t: Date.now() } })}><Plus /></button>}>
-      <p className="legenda">Até R$ 500,00, espera de 48 horas. Acima disso, 7 dias.</p>
-      {desistido > 0 && <p className="nota fila-soma">Desistências somam {emReais(desistido)}.</p>}
+    <Secao titulo="Fila de compras" lado={<button type="button" className="texto" onClick={() => setAberta({ c: { id: novoId('w'), texto: '', valor: 0, t: Date.now() }, i: null })}>Incluir</button>}>
+      <p className="nota">Até R$ 500,00, espera de 48 horas. Acima disso, 7 dias.</p>
       {!espera.length && <Vazio>Nenhuma compra em espera.</Vazio>}
-      <ul className="lista">
-        {espera.map(({ c, i }) => {
-          const livre = podeComprar(c, agora);
-          return (
-            <li key={c.id ?? i} className="compra">
-              <button type="button" className="linha-texto" onClick={() => setEdita({ i, c })}><span>{c.texto}</span><small>{emReais(numero(c.valor))} · {livre ? 'Prazo cumprido' : `Espera até ${quando(liberaEm(c))}`}</small></button>
-              <div className="acoes">
-                <button type="button" className="botao mini" aria-label={`Desisti: ${c.texto}`} onClick={() => decidirCompra(i, 'Desisti')}>Desisti</button>
-                {livre && <button type="button" className="botao mini" aria-label={`Comprei: ${c.texto}`} onClick={() => decidirCompra(i, 'Comprei')}>Comprei</button>}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {decididas.length > 0 && (
-        <details>
-          <summary>Decididas ({decididas.length})</summary>
-          <ul className="lista">{decididas.map(({ c, i }) => (
-            <li key={c.id ?? i} className="linha"><span className="linha-texto"><span>{c.texto}</span><small>{c.res} · {emReais(numero(c.valor))}</small></span>
-              <button type="button" className="botao mini" aria-label={`Reabrir: ${c.texto}`} onClick={() => reabrirCompra(i)}>Reabrir</button></li>
-          ))}</ul>
-        </details>
-      )}
-      {edita && <CompraFolha {...edita} onFechar={() => setEdita(null)} />}
+      <ul className="lista">{espera.map(({ c, i }) => (
+        <li key={c.id ?? i} className="linha compra">
+          <button type="button" className="abrir" aria-label={`Editar: ${c.texto}`} onClick={() => setAberta({ c, i })}><span className="corpo">{c.texto}<small>{agora < liberaEm(c) ? `Liberada em ${quando(c)}` : 'Prazo cumprido. A decisão é sua.'}</small></span><span className="valor">{emReais(numero(c.valor))}</span></button>
+          <div className="acoes"><button type="button" className="texto" aria-label={`Desisti: ${c.texto}`} onClick={() => decidirCompra(i, 'Desisti')}>Desisti</button>{agora >= liberaEm(c) && <button type="button" className="texto" aria-label={`Comprei: ${c.texto}`} onClick={() => decidirCompra(i, 'Comprei')}>Comprei</button>}</div>
+        </li>))}</ul>
+      {desistido > 0 && <p className="quadro">{emReais(desistido)} em compras das quais você desistiu.</p>}
+      {decididas.length > 0 && <Dobra titulo="Decididas" valor={decididas.length}><ul className="lista">{decididas.map(({ c, i }) => <li key={c.id ?? i} className="linha correcao"><span className="corpo">{c.texto}<small>{c.res}, {emReais(numero(c.valor))}</small></span><button type="button" className="texto" aria-label={`Reabrir: ${c.texto}`} onClick={() => reabrirCompra(i)}>Reabrir</button></li>)}</ul></Dobra>}
+      {aberta && <CompraFolha {...aberta} fechar={() => setAberta(null)} />}
     </Secao>
   );
 }
-function CompraFolha({ i, c, onFechar }: { i: number | null; c: Compra; onFechar: () => void }) {
-  const [x, setX] = useState(c);
-  const [erro, setErro] = useState<{ texto?: string; valor?: string }>({});
+function CompraFolha({ c, i, fechar }: { c: Compra; i: number | null; fechar: () => void }) {
+  const [texto, setTexto] = useState(c.texto), [preco, setPreco] = useState(escrito(c.valor || null)), [erro, setErro] = useState('');
+  function salvar() {
+    if (!texto.trim() || numero(preco) <= 0) return setErro('Informe o item e o valor.');
+    salvarCompra(i, { ...c, texto: texto.trim(), valor: numero(preco), ...(i === null ? { t: Date.now() } : {}) });
+    fechar();
+  }
   return (
-    <Folha titulo={i === null ? 'Nova compra na fila' : 'Editar compra'} onFechar={onFechar} sujo={x !== c}
-      onSalvar={() => {
-        const e = { texto: x.texto.trim() ? undefined : 'Escreva o que você quer comprar.', valor: numero(x.valor) > 0 ? undefined : 'Informe o valor.' };
-        if (e.texto || e.valor) return setErro(e);
-        // A espera conta de quando a compra entra na fila, não de quando a folha abriu.
-        salvarCompra(i, { ...x, texto: x.texto.trim(), ...(i === null ? { t: Date.now() } : {}) });
-        onFechar();
-      }}
-      perigo={i !== null && <button type="button" className="botao claro" onClick={() => { excluirCompra(i); onFechar(); }}>Excluir</button>}>
-      <Entrada rotulo="O que comprar" value={x.texto} erro={erro.texto} onChange={(e) => { setX({ ...x, texto: e.target.value }); setErro({}); }} />
-      <Dinheiro rotulo="Valor" valor={x.valor || null} mudar={(n) => { setX({ ...x, valor: n ?? 0 }); setErro({}); }} />
-      {erro.valor && <p className="erro" role="alert">{erro.valor}</p>}
-      {numero(x.valor) > 0 && <p className="nota">Espera de {numero(x.valor) <= 500 ? '48 horas' : '7 dias'}{i === null ? '.' : `, até ${quando(liberaEm(x))}.`}</p>}
+    <Folha titulo={i === null ? 'Incluir na fila' : 'Editar compra'} onFechar={fechar} onSalvar={salvar} sujo={texto !== c.texto || numero(preco) !== numero(c.valor)}
+      perigo={i !== null && <button type="button" className="botao claro" onClick={() => { excluirCompra(i); fechar(); }}>Excluir</button>}>
+      <Entrada rotulo="Item" value={texto} onChange={(e) => { setTexto(e.target.value); setErro(''); }} />
+      <Entrada rotulo="Valor total" dica="O preço inteiro, sem dividir em parcelas." inputMode="decimal" value={preco} onChange={(e) => { setPreco(e.target.value); setErro(''); }} />
+      {erro && <p className="erro" role="alert">{erro}</p>}
     </Folha>
   );
 }

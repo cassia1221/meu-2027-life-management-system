@@ -1,78 +1,48 @@
-import { Plus } from 'lucide-react';
 import { useState } from 'react';
-import { alternarConsulta, excluirConsulta, mudarSaude, novoId, salvarConsulta } from '../nucleo/acoes';
-import { dataCompleta, dataLonga, mesDe, nomeDiaSemana, somarDias } from '../nucleo/datas';
+import { excluirConsulta, mudarSaude, novoId, salvarConsulta } from '../nucleo/acoes';
+import { dataCompleta, dataLonga, mesDe, somarDias } from '../nucleo/datas';
 import { useDados } from '../nucleo/loja';
-import { consultas, ligado, numero, valor, type Consulta, type Dados, type RegistroSaude } from '../nucleo/tipos';
+import { consultas, valor, type Consulta } from '../nucleo/tipos';
 import { Folha } from '../ui/Folha';
-import { Entrada, Marcador, Secao, Vazio } from '../ui/pecas';
 import { useHoje } from '../ui/hoje';
-import { Navegar } from './Agenda';
+import { Entrada, Marcar, Navegar, Secao, Segmentos, Vazio } from '../ui/elementos';
 
-const ESCALAS = [['sono', 'Qualidade do sono', 'Muito ruim', 'Muito boa'], ['energia', 'Energia', 'Muito baixa', 'Muito alta'], ['humor', 'Humor', 'Muito baixo', 'Muito bom']] as const;
-const registro = (d: Dados, dia: string) => valor<Record<string, RegistroSaude>>(d, `sau-${mesDe(dia)}`, {})[dia.slice(8)] ?? {};
+const NOTAS = [1, 2, 3, 4, 5].map((n) => [String(n), String(n)] as const);
+const PERGUNTAS = [
+  ['mov', 'Movimento', [['sim', 'Houve'], ['nao', 'Não houve']]], ['sono', 'Sono', [['ruim', 'Ruim'], ['regular', 'Regular'], ['bom', 'Bom']]],
+  ['energia', 'Energia, de 1 a 5', NOTAS], ['humor', 'Humor, de 1 a 5', NOTAS],
+] as const;
 
 export function Saude() {
-  const d = useDados();
-  const hoje = useHoje();
-  const [escolhido, setDia] = useState<string | null>(null);
-  const [edita, setEdita] = useState<Consulta | null>(null);
-  const dia = escolhido ?? hoje;
-  const r = registro(d, dia);
-  const sete = Array.from({ length: 7 }, (_, i) => somarDias(hoje, i - 6)).map((x) => ({ x, r: registro(d, x) }));
-  const temAlgo = sete.some((s) => Object.keys(s.r).length);
-  const lista = [...consultas(d)].sort((a, b) => Number(a.feito) - Number(b.feito) || (a.data || '9').localeCompare(b.data || '9'));
-  const mudarDia = (n: number) => { const x = somarDias(dia, n); setDia(x >= hoje ? null : x); };
+  const d = useDados(), hoje = useHoje();
+  const [escolhido, setDia] = useState(hoje);
+  const dia = escolhido > hoje ? hoje : escolhido;
+  const r = valor<Record<string, Record<string, unknown>>>(d, `sau-${mesDe(dia)}`, {})[dia.slice(8)] ?? {};
+  const [aberta, setAberta] = useState<Consulta | null>(null);
+  const l = [...consultas(d)].sort((a, b) => Number(a.feito) - Number(b.feito) || (a.data || '9').localeCompare(b.data || '9'));
   return (
     <>
-      <header className="titulo"><h1>Saúde</h1></header>
-      <div className="conteudo estreito">
-        <Navegar titulo={dataLonga(dia)} sub={dia === hoje ? 'Hoje' : undefined} antes={() => mudarDia(-1)} depois={() => mudarDia(1)} fim={dia === hoje} />
-        <div className="saude-dia">
-          <Marcador marcado={ligado(r.mov)} onClick={() => mudarSaude(dia, 'mov', ligado(r.mov) ? '' : '1')}>Houve movimento</Marcador>
-          {ESCALAS.map(([c, nome, um, cinco]) => (
-            <fieldset key={c} className="escala">
-              <legend>{nome}</legend>
-              <div>{[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} aria-pressed={numero(r[c]) === n} aria-label={`${nome}: ${n}`} onClick={() => mudarSaude(dia, c, numero(r[c]) === n ? '' : n)}>{n}</button>)}</div>
-              <p className="legenda" aria-hidden="true"><span>{um}</span><span>{cinco}</span></p>
-            </fieldset>
-          ))}
-          <p className="legenda">Tudo é opcional. Toque de novo em um número para limpar.</p>
-        </div>
-        <Secao titulo="Últimos sete dias">
-          {!temAlgo ? <Vazio>Nenhum registro nos últimos sete dias.</Vazio> : (
-            <table className="quadro">
-              <thead><tr><td />{sete.map(({ x }) => <th key={x} scope="col" className={x === hoje ? 'e-hoje' : ''} aria-label={dataLonga(x)}>{nomeDiaSemana(x).charAt(0)}<br />{Number(x.slice(8))}</th>)}</tr></thead>
-              <tbody>
-                {([['sono', 'Sono'], ['energia', 'Energia'], ['humor', 'Humor']] as const).map(([c, n]) => <tr key={c}><th scope="row">{n}</th>{sete.map((s) => <td key={s.x}>{numero(s.r[c]) || ''}</td>)}</tr>)}
-                <tr><th scope="row">Movimento</th>{sete.map((s) => <td key={s.x}>{ligado(s.r.mov) ? 'sim' : ''}</td>)}</tr>
-              </tbody>
-            </table>
-          )}
-        </Secao>
-        <Secao titulo="Consultas e exames" acao={<button type="button" className="icone" aria-label="Nova consulta ou exame" onClick={() => setEdita({ id: novoId('c'), texto: '', data: '', feito: false })}><Plus /></button>}>
-          {!lista.length && <Vazio>Nenhuma consulta ou exame.</Vazio>}
-          <ul className="lista">{lista.map((c) => (
-            <li key={c.id} className={'linha' + (c.feito ? ' feita' : '')}>
-              <Marcador redondo marcado={!!c.feito} rotulo={`Realizada: ${c.texto}`} onClick={() => alternarConsulta(c.id)} />
-              <button type="button" className="linha-texto" onClick={() => setEdita(c)}><span>{c.texto}</span><small>{c.data ? dataCompleta(c.data) : 'Sem data marcada'}</small></button>
-            </li>
-          ))}</ul>
-        </Secao>
-      </div>
-      {edita && <ConsultaFolha key={edita.id} c={edita} onFechar={() => setEdita(null)} />}
+      <header><h1>Saúde</h1></header>
+      <Navegar titulo={dia === hoje ? 'Hoje' : dataLonga(dia)} antes={() => setDia(somarDias(dia, -1))} depois={dia < hoje ? () => setDia(somarDias(dia, 1)) : undefined} />
+      <p className="nota">O registro é opcional. Toque de novo para limpar uma resposta.</p>
+      {PERGUNTAS.map(([k, nome, op]) => {
+        const atual = r[k] === '1' || r[k] === true ? 'sim' : r[k] == null ? undefined : String(r[k]);
+        return <div key={k} className="pergunta"><p>{nome}</p><Segmentos<string> rotulo={nome} valor={atual} opcoes={op} mudar={(v) => mudarSaude(dia, k, v === atual ? null : op === NOTAS ? Number(v) : v)} /></div>;
+      })}
+      <Secao titulo="Consultas e exames" lado={<button type="button" className="texto" onClick={() => setAberta({ id: novoId('c'), texto: '', data: '', feito: false })}>Incluir</button>}>
+        {l.length ? <ul className="lista">{l.map((c) => <Marcar key={c.id} marcado={!!c.feito} titulo={c.texto} detalhe={c.data ? dataCompleta(c.data) : 'Sem data marcada'} aoMarcar={() => salvarConsulta({ ...c, feito: !c.feito })} aoAbrir={() => setAberta(c)} />)}</ul> : <Vazio>Nenhuma consulta ou exame na lista.</Vazio>}
+      </Secao>
+      {aberta && <ConsultaFolha key={aberta.id} c={aberta} existe={l.some((x) => x.id === aberta.id)} fechar={() => setAberta(null)} />}
     </>
   );
 }
-function ConsultaFolha({ c, onFechar }: { c: Consulta; onFechar: () => void }) {
-  const [x, setX] = useState(c);
-  const [erro, setErro] = useState('');
+function ConsultaFolha({ c, existe, fechar }: { c: Consulta; existe: boolean; fechar: () => void }) {
+  const [x, setX] = useState(c), [erro, setErro] = useState('');
   return (
-    <Folha titulo={c.texto ? 'Editar consulta ou exame' : 'Nova consulta ou exame'} onFechar={onFechar} sujo={x !== c}
-      onSalvar={() => { if (!x.texto.trim()) return setErro('Escreva qual é a consulta ou o exame.'); salvarConsulta({ ...x, texto: x.texto.trim() }); onFechar(); }}
-      perigo={!!c.texto && <button type="button" className="botao claro" onClick={() => { excluirConsulta(c.id); onFechar(); }}>Excluir</button>}>
+    <Folha titulo={existe ? 'Editar' : 'Consulta ou exame'} onFechar={fechar} sujo={x !== c} onSalvar={() => { if (!x.texto.trim()) return setErro('Informe a consulta ou o exame.'); salvarConsulta({ ...x, texto: x.texto.trim() }); fechar(); }}
+      perigo={existe && <button type="button" className="botao claro" onClick={() => { excluirConsulta(c.id); fechar(); }}>Excluir</button>}>
       <Entrada rotulo="Consulta ou exame" value={x.texto} erro={erro} onChange={(e) => { setX({ ...x, texto: e.target.value }); setErro(''); }} />
-      <Entrada rotulo="Data" type="date" value={x.data} dica="Opcional." onChange={(e) => setX({ ...x, data: e.target.value })} />
+      <Entrada rotulo="Data" type="date" value={x.data} onChange={(e) => setX({ ...x, data: e.target.value })} />
     </Folha>
   );
 }

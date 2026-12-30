@@ -1,108 +1,73 @@
-import { Check, Pencil, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { alternarDia, bloqueioHabito, excluirHabito, novoId, salvarHabito } from '../nucleo/acoes';
-import { avisar } from '../nucleo/avisos';
-import { diasFeitos, execucaoSemana, habitosDaSemana, marcado } from '../nucleo/calculos';
-import { INICIAIS, dataLonga, diasDaSemana, intervaloSemana, segundaDe, somarDias } from '../nucleo/datas';
-import { useDados } from '../nucleo/loja';
-import { emPct, habitos, ligado, modoDa, type Habito } from '../nucleo/tipos';
+import { alternarDia, excluirHabito, novoId, salvarHabito } from '../nucleo/acoes';
+import { conflitoHabito, consistencia, diasFeitos, execucao, habitosNaSemana, marcado } from '../nucleo/calculos';
+import { INICIAIS, SEMANAS, dataLonga, diasDaSemana, intervaloSemana, segundaDe } from '../nucleo/datas';
+import { ler, useDados } from '../nucleo/loja';
+import { LIMITE, ehMinima, emPct, habitos, ligado, nomePilar, numero, plural, type Habito } from '../nucleo/tipos';
 import { Folha } from '../ui/Folha';
-import { Campo, Entrada, Secao, Segmentos, SelPilar, Vazio } from '../ui/pecas';
 import { useHoje } from '../ui/hoje';
-import { Navegar, tituloSemana } from './Agenda';
+import { Entrada, EscolhaPilar, Navegar, Secao, Segmentos, Troca, Vazio } from '../ui/elementos';
 
-const vezes = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 export function Habitos() {
-  const d = useDados();
-  const hoje = useHoje();
-  const [segunda, setSegunda] = useState(segundaDe(hoje));
-  const [editando, setEditando] = useState<Habito | null>(null);
-  const [bloqueio, setBloqueio] = useState<string | null>(null);
-  const minima = modoDa(d, segunda) === 'minima';
-  const ativos = habitosDaSemana(d, segunda);
-  const espera = habitos(d).filter((h) => ligado(h.off));
-  const exec = execucaoSemana(d, segunda);
-  function ativar(h: Habito) {
-    const b = salvarHabito({ ...h, off: '' });
-    setBloqueio(b);
-    if (!b) avisar('Hábito ativado a partir desta semana.', () => salvarHabito(h));
-  }
+  const d = useDados(), hoje = useHoje(), atual = SEMANAS.includes(segundaDe(hoje)) ? segundaDe(hoje) : SEMANAS[0];
+  const [seg, setSeg] = useState(atual);
+  const [aberto, setAberto] = useState<Habito | null>(null);
+  const [troca, setTroca] = useState<Habito | null>(null);
+  const i = SEMANAS.indexOf(seg), minima = ehMinima(d, seg), l = habitosNaSemana(d, seg);
+  const ex = execucao(d, seg), co = consistencia(d, hoje);
+  const espera = habitos(d).filter((h) => ligado(h.off)), ativos = habitos(d).length - espera.length;
+  const tentar = (h: Habito) => { if (salvarHabito(h)) { setAberto(null); setTroca(null); } else setTroca(h); };
+  const c = troca && conflitoHabito(d, troca);
   return (
     <>
-      <header className="titulo">
-        <h1>Hábitos</h1>
-        <button type="button" className="botao" onClick={() => setEditando({ id: novoId('h'), nome: '', pilar: 'pessoal', alvo: 3, min: 1, off: '' })}><Plus />Novo hábito</button>
-      </header>
-      <div className="conteudo estreito">
-        <Navegar titulo={tituloSemana(segunda, hoje)} sub={intervaloSemana(segunda)} antes={() => setSegunda(somarDias(segunda, -7))} depois={() => setSegunda(somarDias(segunda, 7))} />
-        <p className="legenda centro">{minima ? 'Semana mínima: cumprir o piso vale 100%.' : 'Semana normal: a referência é o alvo.'} {segunda <= hoje && (exec === null ? 'Ainda sem registro.' : `Execução: ${emPct(exec)}.`)}</p>
-        {!ativos.length && <Vazio>Nenhum hábito ativo nesta semana.</Vazio>}
-        {ativos.map(({ h, alvo, min }) => (
-          <section key={h.id} className="habito" aria-label={h.nome}>
-            <div className="habito-topo">
-              <h2>{h.nome}<small>{vezes(diasFeitos(d, h.id, segunda))} na semana. Alvo {alvo}, piso {min}.</small></h2>
-              <button type="button" className="icone" aria-label={`Editar: ${h.nome}`} onClick={() => setEditando(h)}><Pencil /></button>
-            </div>
-            <div className="grade">
-              {diasDaSemana(segunda).map((dia, i) => {
-                const m = marcado(d, h.id, dia);
-                return (
-                  <button type="button" key={dia} role="checkbox" aria-checked={m} aria-label={dataLonga(dia)} disabled={dia > hoje && !m}
-                    className={dia === hoje ? 'e-hoje' : ''} onClick={() => alternarDia(h.id, dia)}>
-                    <span>{INICIAIS[i]}</span><b>{m ? <Check strokeWidth={3} /> : Number(dia.slice(8))}</b>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-        <Secao titulo="Em espera">
-          {bloqueio && <p className="erro" role="alert">{bloqueio}</p>}
-          {espera.length ? (
-            <>
-              <p className="legenda">Não contam na consistência.</p>
-              <ul className="lista">{espera.map((h) => (
-                <li key={h.id} className="linha">
-                  <button type="button" className="linha-texto" onClick={() => setEditando(h)}><span>{h.nome}</span><small>Alvo {h.alvo}, piso {h.min}</small></button>
-                  <button type="button" className="botao mini" aria-label={`Ativar: ${h.nome}`} onClick={() => ativar(h)}>Ativar</button>
-                </li>
-              ))}</ul>
-            </>
-          ) : <Vazio>Nenhum hábito em espera.</Vazio>}
-        </Secao>
-      </div>
-      {editando && <HabitoFolha key={editando.id} habito={editando} onFechar={() => setEditando(null)} />}
+      <header className="topo"><div><h1>Hábitos</h1><p className="nota">{ativos} de {LIMITE.habitos} ativos</p></div>
+        <button type="button" className="texto" onClick={() => setAberto({ id: novoId('h'), nome: '', pilar: 'saude', alvo: 3, min: 1, off: '' })}>Novo hábito</button></header>
+      <Navegar titulo={intervaloSemana(seg) + (minima ? ', mínima' : '')} antes={i > 0 ? () => setSeg(SEMANAS[i - 1]) : undefined} depois={seg < atual ? () => setSeg(SEMANAS[i + 1]) : undefined} />
+      {!l.length && <Vazio>{habitos(d).length ? 'Nenhum hábito ativo nesta semana.' : 'Comece por um hábito pequeno, com um piso possível em semana difícil.'}</Vazio>}
+      {l.map(({ h, alvo, piso }) => (
+        <section key={h.id} className="habito" aria-label={h.nome}>
+          <button type="button" className="abrir" aria-label={`Editar: ${h.nome}`} onClick={() => setAberto(h)}>
+            <span className="corpo"><span className="nome">{h.nome}</span><small>{minima ? `Piso de ${plural(piso, 'dia', 'dias')}` : `Alvo de ${plural(alvo, 'dia', 'dias')}, piso de ${piso}`}</small></span>
+            <span className="valor">{diasFeitos(d, h.id, seg)} de {minima ? piso : alvo}</span></button>
+          <div className="dias">{diasDaSemana(seg).map((dia, n) => {
+            const m = marcado(d, h.id, dia);
+            return <button type="button" key={dia} role="checkbox" aria-checked={m} aria-label={dataLonga(dia)} disabled={dia > hoje} className={dia === hoje ? 'hoje' : ''} onClick={() => alternarDia(h.id, dia)}><span>{INICIAIS[n]}</span><i>{m && <Check strokeWidth={3} aria-hidden="true" />}</i></button>;
+          })}</div>
+        </section>
+      ))}
+      {l.length > 0 && <dl className="pares"><div><dt>Execução da semana</dt><dd>{ex === null ? 'Sem registro' : emPct(ex)}</dd></div><div><dt>Consistência</dt><dd>{co === null ? 'Sem dados' : emPct(co)}</dd></div></dl>}
+      {espera.length > 0 && <Secao titulo="Em espera"><p className="nota">Não contam na consistência.</p><ul className="lista">{espera.map((h) => (
+        <li key={h.id} className="linha"><button type="button" className="abrir" aria-label={`Editar: ${h.nome}`} onClick={() => setAberto(h)}><span className="corpo">{h.nome}<small>{nomePilar(h.pilar)}</small></span></button>
+          <button type="button" className="texto" aria-label={`Ativar: ${h.nome}`} onClick={() => tentar({ ...h, off: '' })}>Ativar</button></li>))}</ul></Secao>}
+      {aberto && <HabitoFolha key={aberto.id} h={aberto} salvar={tentar} fechar={() => setAberto(null)} />}
+      {c && <Troca titulo="Qual hábito fica em espera?" motivo={c.motivo} opcoes={c.opcoes.map((x) => ({ id: x.id, nome: x.nome }))} fechar={() => setTroca(null)}
+        escolher={(id) => { salvarHabito({ ...habitos(ler()).find((x) => x.id === id)!, off: '1' }); tentar(troca!); }} />}
     </>
   );
 }
-
-function HabitoFolha({ habito, onFechar }: { habito: Habito; onFechar: () => void }) {
+function HabitoFolha({ h, salvar, fechar }: { h: Habito; salvar: (h: Habito) => void; fechar: () => void }) {
   const d = useDados();
-  const [h, setH] = useState(habito);
+  const [x, setX] = useState({ ...h, alvo: String(h.alvo), min: String(h.min) });
+  const [mexeu, setMexeu] = useState(false);
   const [erro, setErro] = useState('');
-  const novo = !habito.nome;
-  const bloqueio = bloqueioHabito(d, h);
-  const Dias = ({ rotulo, campo, dica, ate }: { rotulo: string; campo: 'alvo' | 'min'; dica: string; ate: number }) => (
-    <Campo rotulo={rotulo} dica={dica}>{(a) => (
-      <select {...a} value={h[campo]} onChange={(e) => { const n = Number(e.target.value); setH({ ...h, [campo]: n, ...(campo === 'alvo' && h.min > n ? { min: n } : {}) }); }}>
-        {Array.from({ length: ate }, (_, i) => <option key={i} value={i + 1}>{vezes(i + 1)}</option>)}
-      </select>
-    )}</Campo>
-  );
+  const existe = habitos(d).some((y) => y.id === h.id);
+  const por = (p: Partial<typeof x>) => { setX({ ...x, ...p }); setErro(''); setMexeu(true); };
+  function conferir() {
+    const alvo = numero(x.alvo), min = numero(x.min);
+    if (!x.nome.trim()) return setErro('Escreva o hábito.');
+    if (![alvo, min].every((n) => Number.isInteger(n) && n >= 1 && n <= 7)) return setErro('Alvo e piso vão de 1 a 7 dias.');
+    if (min > alvo) return setErro('O piso não pode passar do alvo.');
+    salvar({ ...x, nome: x.nome.trim(), alvo, min });
+  }
   return (
-    <Folha titulo={novo ? 'Novo hábito' : 'Editar hábito'} onFechar={onFechar} sujo={h !== habito}
-      onSalvar={() => {
-        if (!h.nome.trim()) return setErro('Dê um nome ao hábito.');
-        if (!salvarHabito({ ...h, nome: h.nome.trim() })) onFechar();
-      }}
-      perigo={!novo && <button type="button" className="botao claro" onClick={() => { excluirHabito(h.id); onFechar(); }}>Excluir</button>}>
-      <Entrada rotulo="Hábito" value={h.nome} erro={erro} onChange={(e) => { setH({ ...h, nome: e.target.value }); setErro(''); }} />
-      {Dias({ rotulo: 'Alvo por semana', campo: 'alvo', dica: 'Referência da semana normal.', ate: 7 })}
-      {Dias({ rotulo: 'Piso por semana', campo: 'min', dica: 'Referência da semana mínima.', ate: h.alvo })}
-      <SelPilar valor={h.pilar} mudar={(pilar) => setH({ ...h, pilar })} />
-      <Segmentos rotulo="Situação" valor={ligado(h.off) ? '1' : ''} opcoes={[['', 'Ativo'], ['1', 'Em espera']]} mudar={(off) => setH({ ...h, off })} />
-      {bloqueio && <p className="erro" role="alert">{bloqueio}</p>}
-      {!novo && <p className="legenda">Mudanças valem desta semana em diante. Excluir também retira o hábito das semanas passadas; para manter o histórico, use "Em espera".</p>}
+    <Folha titulo={existe ? 'Editar hábito' : 'Novo hábito'} onFechar={fechar} onSalvar={conferir} sujo={mexeu}
+      perigo={existe && <button type="button" className="botao claro" onClick={() => { excluirHabito(h.id); fechar(); }}>Excluir</button>}>
+      <Entrada rotulo="Hábito" value={x.nome} onChange={(e) => por({ nome: e.target.value })} />
+      <div className="dois"><Entrada rotulo="Alvo, em dias" inputMode="numeric" value={x.alvo} onChange={(e) => por({ alvo: e.target.value })} /><Entrada rotulo="Piso, em dias" inputMode="numeric" value={x.min} onChange={(e) => por({ min: e.target.value })} /></div>
+      <EscolhaPilar valor={x.pilar} mudar={(pilar) => por({ pilar })} />
+      <Segmentos rotulo="Situação" valor={ligado(x.off) ? '1' : ''} opcoes={[['', 'Ativo'], ['1', 'Em espera']]} mudar={(off) => por({ off })} />
+      {erro && <p className="erro" role="alert">{erro}</p>}
     </Folha>
   );
 }
