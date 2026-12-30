@@ -1,0 +1,972 @@
+[
+ {
+  "id": "monet-sombrinha",
+  "commons": "Claude Monet - Woman with a Parasol - Madame Monet and Her Son - Google Art Project.jpg",
+  "titulo": "Mulher com sombrinha: Madame Monet e o seu filho",
+  "autor": "Claude Monet",
+  "ano": "1875",
+  "acervo": "National Gallery of Art, Washington",
+  "itens": [
+   "monet"
+  ]
+ },
+ {
+  "id": "monet-impressao",
+  "commons": "Monet - Impression, Sunrise.jpg",
+  "titulo": "Impressão, nascer do sol",
+  "autor": "Claude Monet",
+  "ano": "1872",
+  "acervo": "Musée Marmottan Monet, Paris",
+  "itens": [
+   "impressionismo",
+   "monet"
+  ]
+ },
+ {
+  "id": "vangogh-noite",
+  "commons": "Van Gogh - Starry Night - Google Art Project.jpg",
+  "titulo": "A noite estrelada",
+  "autor": "Vincent van Gogh",
+  "ano": "1889",
+  "acervo": "MoMA, Nova York",
+  "itens": [
+   "van-gogh",
+   "pos-impressionismo"
+  ]
+ },
+ {
+  "id": "vangogh-auto",
+  "met": 436532,
+  "titulo": "Autorretrato com chapéu de palha",
+  "autor": "Vincent van Gogh",
+  "ano": "1887",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "van-gogh"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "vangogh-ciprestes",
+  "met": 436535,
+  "titulo": "Campo de trigo com ciprestes",
+  "autor": "Vincent van Gogh",
+  "ano": "1889",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "van-gogh"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "klimt-beijo",
+  "commons": "The Kiss - Gustav Klimt - Google Cultural Institute.jpg",
+  "titulo": "O beijo",
+  "autor": "Gustav Klimt",
+  "ano": "1907 a 1908",
+  "acervo": "Belvedere, Viena",
+  "itens": [
+   "klimt",
+   "art-nouveau"
+  ]
+ },
+ {
+  "id": "klimt-mada",
+  "met": 436819,
+  "titulo": "Mäda Primavesi",
+  "autor": "Gustav Klimt",
+  "ano": "1912 a 1913",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "klimt",
+   "maximalismo"
+  ]
+ },
+ {
+  "id": "leonardo-monalisa",
+  "commons": "Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg",
+  "titulo": "Mona Lisa",
+  "autor": "Leonardo da Vinci",
+  "ano": "c. 1503 a 1519",
+  "acervo": "Museu do Louvre, Paris",
+  "itens": [
+   "leonardo"
+  ]
+ },
+ {
+  "id": "leonardo-vitruviano",
+  "commons": "Da Vinci Vitruve Luc Viatour.jpg",
+  "titulo": "Homem vitruviano",
+  "autor": "Leonardo da Vinci",
+  "ano": "c. 1490",
+  "acervo": "Gallerie dell’Accademia, Veneza",
+  "itens": [
+   "leonardo",
+   "personalidade"
+  ]
+ },
+ {
+  "id": "leonardo-virgem",
+  "met": 337496,
+  "titulo": "Cabeça da Virgem",
+  "autor": "Leonardo da Vinci",
+  "ano": "1510 a 1513",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "leonardo"
+  ]
+ },
+ {
+  "id": "botticelli-venus",
+  "commons": "Sandro Botticelli - La nascita di Venere - Google Art Project - edited.jpg",
+  "titulo": "O nascimento de Vênus",
+  "autor": "Sandro Botticelli",
+  "ano": "c. 1485",
+  "acervo": "Galleria degli Uffizi, Florença",
+  "itens": [
+   "renascimento",
+   "mitologia"
+  ]
+ },
+ {
+  "id": "rafael-escola",
+  "commons": "\"The School of Athens\" by Raffaello Sanzio da Urbino.jpg",
+  "titulo": "A escola de Atenas",
+  "autor": "Rafael",
+  "ano": "1509 a 1511",
+  "acervo": "Museus Vaticanos",
+  "itens": [
+   "rafael",
+   "platao",
+   "renascimento"
+  ]
+ },
+ {
+  "id": "rafael-madona",
+  "met": 437372,
+  "titulo": "Madona com o Menino entronizada e santos",
+  "autor": "Rafael",
+  "ano": "c. 1504",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "rafael"
+  ]
+ },
+ {
+  "id": "michelangelo-adao",
+  "commons": "Michelangelo - Creation of Adam (cropped).jpg",
+  "titulo": "A criação de Adão",
+  "autor": "Michelangelo",
+  "ano": "c. 1511",
+  "acervo": "Capela Sistina, Vaticano",
+  "itens": [
+   "michelangelo"
+  ]
+ },
+ {
+  "id": "michelangelo-sibila",
+  "met": 337497,
+  "titulo": "Estudos para a Sibila Líbia",
+  "autor": "Michelangelo",
+  "ano": "c. 1510 a 1511",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "michelangelo"
+  ]
+ },
+ {
+  "id": "caravaggio-musicos",
+  "met": 435844,
+  "titulo": "Os músicos",
+  "autor": "Caravaggio",
+  "ano": "1597",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "caravaggio",
+   "barroco"
+  ]
+ },
+ {
+  "id": "caravaggio-pedro",
+  "met": 437986,
+  "titulo": "A negação de São Pedro",
+  "autor": "Caravaggio",
+  "ano": "1610",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "caravaggio"
+  ]
+ },
+ {
+  "id": "rembrandt-aristoteles",
+  "met": 437394,
+  "titulo": "Aristóteles com um busto de Homero",
+  "autor": "Rembrandt",
+  "ano": "1653",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "aristoteles",
+   "rembrandt"
+  ]
+ },
+ {
+  "id": "rembrandt-auto",
+  "met": 437397,
+  "titulo": "Autorretrato",
+  "autor": "Rembrandt",
+  "ano": "1660",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "rembrandt",
+   "autoconhecimento"
+  ]
+ },
+ {
+  "id": "vermeer-brinco",
+  "commons": "1665 Girl with a Pearl Earring.jpg",
+  "titulo": "Moça com brinco de pérola",
+  "autor": "Johannes Vermeer",
+  "ano": "c. 1665",
+  "acervo": "Mauritshuis, Haia",
+  "itens": [
+   "historia-das-cores",
+   "barroco"
+  ]
+ },
+ {
+  "id": "vermeer-jarro",
+  "met": 437881,
+  "titulo": "Jovem com jarro de água",
+  "autor": "Johannes Vermeer",
+  "ano": "c. 1662",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "barroco"
+  ]
+ },
+ {
+  "id": "velazquez-meninas",
+  "commons": "Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg",
+  "titulo": "As meninas",
+  "autor": "Diego Velázquez",
+  "ano": "1656",
+  "acervo": "Museo del Prado, Madri",
+  "itens": [
+   "barroco",
+   "foucault"
+  ]
+ },
+ {
+  "id": "velazquez-pareja",
+  "met": 437869,
+  "titulo": "Juan de Pareja",
+  "autor": "Diego Velázquez",
+  "ano": "1650",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "barroco"
+  ]
+ },
+ {
+  "id": "renoir-moulin",
+  "commons": "Pierre-Auguste Renoir, Le Moulin de la Galette.jpg",
+  "titulo": "Baile no Moulin de la Galette",
+  "autor": "Pierre-Auguste Renoir",
+  "ano": "1876",
+  "acervo": "Musée d’Orsay, Paris",
+  "itens": [
+   "renoir",
+   "impressionismo"
+  ]
+ },
+ {
+  "id": "renoir-charpentier",
+  "met": 438815,
+  "titulo": "Madame Georges Charpentier e os seus filhos",
+  "autor": "Pierre-Auguste Renoir",
+  "ano": "1878",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "renoir"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "renoir-piano",
+  "met": 459112,
+  "titulo": "Duas meninas ao piano",
+  "autor": "Pierre-Auguste Renoir",
+  "ano": "1892",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "renoir"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "degas-aula",
+  "met": 438817,
+  "titulo": "A aula de dança",
+  "autor": "Edgar Degas",
+  "ano": "1874",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "degas"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "degas-bailarina",
+  "met": 196439,
+  "titulo": "A pequena bailarina de catorze anos",
+  "autor": "Edgar Degas",
+  "ano": "modelo de 1881, fundição de 1922",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "degas"
+  ]
+ },
+ {
+  "id": "seurat-circo",
+  "met": 437654,
+  "titulo": "Desfile de circo",
+  "autor": "Georges Seurat",
+  "ano": "1887 a 1888",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "pos-impressionismo"
+  ]
+ },
+ {
+  "id": "cezanne-cartas",
+  "met": 435868,
+  "titulo": "Os jogadores de cartas",
+  "autor": "Paul Cézanne",
+  "ano": "1890 a 1892",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "pos-impressionismo",
+   "cognicao"
+  ]
+ },
+ {
+  "id": "socrates-david",
+  "met": 436105,
+  "titulo": "A morte de Sócrates",
+  "autor": "Jacques-Louis David",
+  "ano": "1787",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "socrates",
+   "neoclassicismo"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "lavoisier-david",
+  "met": 436106,
+  "titulo": "Antoine Laurent Lavoisier e Marie Anne Lavoisier",
+  "autor": "Jacques-Louis David",
+  "ano": "1788",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "neoclassicismo"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "diogenes-caraglio",
+  "met": 366705,
+  "titulo": "Diógenes",
+  "autor": "Giovanni Jacopo Caraglio",
+  "ano": "c. 1527",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "diogenes"
+  ]
+ },
+ {
+  "id": "seneca-peyron",
+  "met": 370513,
+  "titulo": "A morte de Sêneca",
+  "autor": "Pierre Peyron",
+  "ano": "c. 1773",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "seneca"
+  ]
+ },
+ {
+  "id": "marco-robert",
+  "met": 459379,
+  "titulo": "Estátua equestre de Marco Aurélio",
+  "autor": "Hubert Robert",
+  "ano": "1757",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "marco-aurelio"
+  ]
+ },
+ {
+  "id": "descartes-hals",
+  "commons": "Frans Hals - Portret van René Descartes.jpg",
+  "titulo": "Retrato de René Descartes",
+  "autor": "Segundo Frans Hals",
+  "ano": "século XVII",
+  "acervo": "Museu do Louvre, Paris",
+  "itens": [
+   "descartes"
+  ]
+ },
+ {
+  "id": "kant-retrato",
+  "commons": "Immanuel Kant - Gemaelde 1.jpg",
+  "titulo": "Retrato de Immanuel Kant",
+  "autor": "Johann Gottlieb Becker",
+  "ano": "1768",
+  "acervo": "Schiller-Nationalmuseum, Marbach",
+  "itens": [
+   "kant"
+  ]
+ },
+ {
+  "id": "rousseau-houdon",
+  "met": 190711,
+  "titulo": "Jean-Jacques Rousseau",
+  "autor": "Jean-Antoine Houdon",
+  "ano": "fim do século XVIII, a partir de modelo de 1778",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "rousseau"
+  ]
+ },
+ {
+  "id": "nietzsche-foto",
+  "commons": "Nietzsche187a.jpg",
+  "titulo": "Friedrich Nietzsche",
+  "autor": "Fotografia histórica",
+  "ano": "c. 1875",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "nietzsche"
+  ]
+ },
+ {
+  "id": "freud-foto",
+  "commons": "Sigmund Freud, by Max Halberstadt (cropped).jpg",
+  "titulo": "Sigmund Freud",
+  "autor": "Max Halberstadt",
+  "ano": "c. 1921",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "freud"
+  ]
+ },
+ {
+  "id": "friedrich-nevoa",
+  "commons": "Caspar David Friedrich - Wanderer above the sea of fog.jpg",
+  "titulo": "O viajante sobre o mar de névoa",
+  "autor": "Caspar David Friedrich",
+  "ano": "c. 1817",
+  "acervo": "Hamburger Kunsthalle",
+  "itens": [
+   "romantismo",
+   "existencialismo"
+  ]
+ },
+ {
+  "id": "friedrich-lua",
+  "met": 438417,
+  "titulo": "Dois homens contemplando a Lua",
+  "autor": "Caspar David Friedrich",
+  "ano": "c. 1825 a 1830",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "romantismo",
+   "relacoes"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "turner-veneza",
+  "met": 437853,
+  "titulo": "Veneza, do pórtico da Madonna della Salute",
+  "autor": "J. M. W. Turner",
+  "ano": "c. 1835",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "romantismo"
+  ]
+ },
+ {
+  "id": "delacroix-rebeca",
+  "met": 438814,
+  "titulo": "O rapto de Rebeca",
+  "autor": "Eugène Delacroix",
+  "ano": "1846",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "romantismo"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "daumier-vagao",
+  "met": 436095,
+  "titulo": "O vagão de terceira classe",
+  "autor": "Honoré Daumier",
+  "ano": "1864",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "realismo"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "courbet-aldeia",
+  "met": 438820,
+  "titulo": "Moças da aldeia",
+  "autor": "Gustave Courbet",
+  "ano": "1851 a 1852",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "realismo"
+  ]
+ },
+ {
+  "id": "bonheur-cavalos",
+  "met": 435702,
+  "titulo": "A feira de cavalos",
+  "autor": "Rosa Bonheur",
+  "ano": "1852 a 1855",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "realismo"
+  ]
+ },
+ {
+  "id": "fragonard-carta",
+  "met": 436322,
+  "titulo": "A carta de amor",
+  "autor": "Jean-Honoré Fragonard",
+  "ano": "início da década de 1770",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "rococo"
+  ]
+ },
+ {
+  "id": "watteau-mezzetin",
+  "met": 437926,
+  "titulo": "Mezzetin",
+  "autor": "Antoine Watteau",
+  "ano": "c. 1718 a 1720",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "rococo"
+  ]
+ },
+ {
+  "id": "bruegel-ceifadores",
+  "met": 435809,
+  "titulo": "Os ceifadores",
+  "autor": "Pieter Bruegel, o Velho",
+  "ano": "1565",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "comportamento-humano",
+   "renascimento"
+  ]
+ },
+ {
+  "id": "chardin-bolhas",
+  "met": 435888,
+  "titulo": "Bolhas de sabão",
+  "autor": "Jean Siméon Chardin",
+  "ano": "c. 1733 a 1734",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "cognicao"
+  ]
+ },
+ {
+  "id": "greco-toledo",
+  "met": 436575,
+  "titulo": "Vista de Toledo",
+  "autor": "El Greco",
+  "ano": "c. 1599 a 1600",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "renascimento"
+  ]
+ },
+ {
+  "id": "moreau-edipo",
+  "met": 437153,
+  "titulo": "Édipo e a Esfinge",
+  "autor": "Gustave Moreau",
+  "ano": "1864",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "simbolismo",
+   "arquetipos",
+   "psicanalise"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "redon-pandora",
+  "met": 437383,
+  "titulo": "Pandora",
+  "autor": "Odilon Redon",
+  "ano": "c. 1914",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "mitologia",
+   "inconsciente",
+   "simbolismo"
+  ],
+  "aparar": true
+ },
+ {
+  "id": "redon-belerofonte",
+  "met": 459400,
+  "titulo": "Pégaso e Belerofonte",
+  "autor": "Odilon Redon",
+  "ano": "c. 1888",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "inconsciente-coletivo",
+   "simbolismo"
+  ]
+ },
+ {
+  "id": "munch-grito",
+  "commons": "Edvard Munch, 1893, The Scream, oil, tempera and pastel on cardboard, 91 x 73 cm, National Gallery of Norway.jpg",
+  "titulo": "O grito",
+  "autor": "Edvard Munch",
+  "ano": "1893",
+  "acervo": "Museu Nacional da Noruega, Oslo",
+  "itens": [
+   "expressionismo"
+  ]
+ },
+ {
+  "id": "schiele-auto",
+  "met": 483438,
+  "titulo": "Autorretrato",
+  "autor": "Egon Schiele",
+  "ano": "1911",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "expressionismo",
+   "sombra"
+  ]
+ },
+ {
+  "id": "kandinsky-viii",
+  "commons": "Vassily Kandinsky, 1923 - Composition 8, huile sur toile, 140 cm x 201 cm, Musée Guggenheim, New York.jpg",
+  "titulo": "Composição VIII",
+  "autor": "Wassily Kandinsky",
+  "ano": "1923",
+  "acervo": "Guggenheim, Nova York",
+  "itens": [
+   "bauhaus",
+   "modernismo"
+  ]
+ },
+ {
+  "id": "boccioni-formas",
+  "met": 485540,
+  "titulo": "Formas únicas de continuidade no espaço",
+  "autor": "Umberto Boccioni",
+  "ano": "1913, fundição de 1950",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "futurismo"
+  ]
+ },
+ {
+  "id": "lascaux",
+  "commons": "Lascaux painting.jpg",
+  "titulo": "Pintura da caverna de Lascaux",
+  "autor": "Autoria desconhecida",
+  "ano": "Paleolítico superior",
+  "acervo": "Montignac, França",
+  "itens": [
+   "pre-historica"
+  ]
+ },
+ {
+  "id": "biface",
+  "met": 815473,
+  "titulo": "Biface acheulense",
+  "autor": "Autoria desconhecida",
+  "ano": "700.000 a 200.000 a.C.",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "pre-historica"
+  ]
+ },
+ {
+  "id": "hatshepsut",
+  "met": 544450,
+  "titulo": "Estátua sentada de Hatshepsut",
+  "autor": "Autoria desconhecida",
+  "ano": "c. 1473 a 1458 a.C.",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "egipcia"
+  ]
+ },
+ {
+  "id": "hipopotamo",
+  "met": 544227,
+  "titulo": "Hipopótamo, conhecido como “William”",
+  "autor": "Autoria desconhecida",
+  "ano": "c. 1961 a 1878 a.C.",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "egipcia"
+  ]
+ },
+ {
+  "id": "kouros",
+  "met": 253370,
+  "titulo": "Estátua de mármore de um kouros",
+  "autor": "Autoria desconhecida, Ática",
+  "ano": "c. 590 a 580 a.C.",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "grega"
+  ]
+ },
+ {
+  "id": "boscoreale",
+  "met": 247017,
+  "titulo": "Cubículo da vila de P. Fannius Synistor",
+  "autor": "Autoria desconhecida, Roma",
+  "ano": "c. 50 a 40 a.C.",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "romana",
+   "interiores"
+  ]
+ },
+ {
+  "id": "unicornio",
+  "met": 467642,
+  "titulo": "O unicórnio repousa em um jardim",
+  "autor": "Oficina dos Países Baixos meridionais",
+  "ano": "1495 a 1505",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "medieval"
+  ]
+ },
+ {
+  "id": "merode",
+  "met": 470304,
+  "titulo": "Tríptico da Anunciação (Retábulo de Mérode)",
+  "autor": "Oficina de Robert Campin",
+  "ano": "c. 1427 a 1432",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "medieval"
+  ]
+ },
+ {
+  "id": "canova-perseu",
+  "met": 204758,
+  "titulo": "Perseu com a cabeça da Medusa",
+  "autor": "Antonio Canova",
+  "ano": "1804 a 1806",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "neoclassicismo",
+   "mitologia"
+  ]
+ },
+ {
+  "id": "barye-teseu",
+  "met": 192857,
+  "titulo": "Teseu e o Minotauro",
+  "autor": "Antoine-Louis Barye",
+  "ano": "modelo do século XIX",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "teseu"
+  ]
+ },
+ {
+  "id": "niepce",
+  "commons": "View from the Window at Le Gras, Joseph Nicéphore Niépce.jpg",
+  "titulo": "Vista da janela em Le Gras",
+  "autor": "Nicéphore Niépce",
+  "ano": "c. 1826",
+  "acervo": "Harry Ransom Center, Austin",
+  "itens": [
+   "historia-da-fotografia"
+  ]
+ },
+ {
+  "id": "daguerre-boulevard",
+  "commons": "Boulevard du Temple by Daguerre.jpg",
+  "titulo": "Boulevard du Temple",
+  "autor": "Louis Daguerre",
+  "ano": "1838",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "historia-da-fotografia"
+  ]
+ },
+ {
+  "id": "mercator",
+  "commons": "Mercator 1569.png",
+  "titulo": "Mapa do mundo de 1569",
+  "autor": "Gerardus Mercator",
+  "ano": "1569",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "mercator"
+  ]
+ },
+ {
+  "id": "semper-augustus",
+  "commons": "Semper Augustus Tulip 17th century.jpg",
+  "titulo": "Semper Augustus",
+  "autor": "Autoria desconhecida",
+  "ano": "século XVII",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "tulipas"
+  ]
+ },
+ {
+  "id": "machado",
+  "commons": "Machado de Assis aos 57 anos.jpg",
+  "titulo": "Machado de Assis aos 57 anos",
+  "autor": "Fotografia histórica",
+  "ano": "c. 1896",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "dom-casmurro"
+  ]
+ },
+ {
+  "id": "bertha-lutz",
+  "commons": "Bertha Lutz 1925.jpg",
+  "titulo": "Bertha Lutz",
+  "autor": "Fotografia histórica",
+  "ano": "1925",
+  "acervo": "Wikimedia Commons",
+  "itens": [
+   "voto-feminino"
+  ]
+ },
+ {
+  "id": "tigela-raku",
+  "met": 62898,
+  "titulo": "Tigela de chá Raku preta",
+  "autor": "Autoria desconhecida, Japão",
+  "ano": "início do século XVII",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "cha"
+  ]
+ },
+ {
+  "id": "worth-baile",
+  "met": 156027,
+  "titulo": "Vestido de baile",
+  "autor": "House of Worth",
+  "ano": "1898",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "alta-costura",
+   "casas-de-moda"
+  ]
+ },
+ {
+  "id": "worth-baile-2",
+  "met": 155989,
+  "titulo": "Vestido de baile",
+  "autor": "House of Worth",
+  "ano": "1895 a 1900",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "estilistas-historicos",
+   "alta-costura"
+  ]
+ },
+ {
+  "id": "robe-francaise",
+  "met": 159498,
+  "titulo": "Robe à la française",
+  "autor": "Autoria desconhecida, França",
+  "ano": "1760 a 1770",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "historia-da-moda",
+   "rococo"
+  ]
+ },
+ {
+  "id": "winterhalter",
+  "met": 437942,
+  "titulo": "A imperatriz Eugênia",
+  "autor": "Franz Xaver Winterhalter",
+  "ano": "1854",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "casas-de-moda",
+   "historia-da-moda"
+  ]
+ },
+ {
+  "id": "panini-roma",
+  "met": 437244,
+  "titulo": "Roma antiga",
+  "autor": "Giovanni Paolo Panini",
+  "ano": "1757",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "arquitetura",
+   "neoclassicismo"
+  ]
+ },
+ {
+  "id": "hammershoi",
+  "met": 441933,
+  "titulo": "Luar, Strandgade 30",
+  "autor": "Vilhelm Hammershøi",
+  "ano": "1900 a 1906",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "minimalismo",
+   "interiores"
+  ]
+ },
+ {
+  "id": "cadeira-curvada",
+  "met": 504,
+  "titulo": "Cadeira de madeira curvada",
+  "autor": "Henry I. Seymour",
+  "ano": "1870 a 1878",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "historia-dos-moveis"
+  ]
+ },
+ {
+  "id": "hokusai-onda",
+  "met": 39799,
+  "titulo": "Sob a onda de Kanagawa",
+  "autor": "Katsushika Hokusai",
+  "ano": "c. 1830 a 1832",
+  "acervo": "The Metropolitan Museum of Art, Nova York",
+  "itens": [
+   "impressionismo"
+  ]
+ }
+]
