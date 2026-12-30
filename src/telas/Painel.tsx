@@ -1,200 +1,145 @@
-import { ChevronRight, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { alternarDia, alternarEtapa, mudarSemana, moverTarefa, novoId, salvarTarefa } from '../nucleo/acoes';
-import { atrasados, consistencia, correcoes, diasFeitos, execucaoSemana, habitosDaSemana, marcado, pontoEsperado, progresso, proximaAcao, valorAtual, etapas } from '../nucleo/calculos';
-import { SEMANAS, dataCompleta, dataCurta, dataLonga, deDate, segundaDe } from '../nucleo/datas';
+import { alternarDia, alternarEtapa, alternarTarefa, concluirProxima, moverTarefa, mudarMeta, mudarSemana } from '../nucleo/acoes';
+import { acaoDeCarreira, atrasos, consistencia, correcoes, diaDoBloco, diasFeitos, emAndamento, etapas, execucao, habitosNaSemana, horaDoBloco, marcado, pilar, proximaAcao, realizados, revisaoSemanalFeita, type Proxima } from '../nucleo/calculos';
+import { dataCurta, dataLonga, deDate, segundaDe } from '../nucleo/datas';
 import { useDados, usePersistencia } from '../nucleo/loja';
-import { cfg, deAlvo, emPct, ligado, metas, modoDa, nomePilar, semana, tarefas, valor, type Meta, type Tarefa } from '../nucleo/tipos';
-import { Barra, Marcador, Secao, Vazio } from '../ui/pecas';
+import { PILARES, carreira, cfg, ehMinima, emPct, metas, plural, semanaDe, tarefas, valor, type Meta, type Tarefa } from '../nucleo/tipos';
+import { Folha } from '../ui/Folha';
 import { useHoje } from '../ui/hoje';
-import { ir } from '../ui/rota';
-import { FaixaAno } from './FaixaAno';
-import { LinhaTarefa } from './LinhaTarefa';
-import { TarefaFolha, novaTarefa } from './TarefaFolha';
+import { Barra, Dobra, Ir, Marcar, Secao, Texto, Vazio } from '../ui/elementos';
+import { Ano } from './Ano';
+import { LinhaTarefa, TarefaFolha, novaTarefa } from './Tarefa';
 
 export function Painel() {
-  const d = useDados();
-  const hoje = useHoje();
+  const d = useDados(), hoje = useHoje(), seg = segundaDe(hoje);
   const persistencia = usePersistencia();
   const [editando, setEditando] = useState<Tarefa | null>(null);
-  const [todosAtrasos, setTodosAtrasos] = useState(false);
-  const segunda = segundaDe(hoje);
-  const n = SEMANAS.indexOf(segunda) + 1;
-  const minima = modoDa(d, segunda) === 'minima';
-  const foco = semana(d, segunda).foco?.trim();
-  const vazio = !Object.keys(d).length;
+  const [seguinte, setSeguinte] = useState<Meta | null>(null);
+  if (!Object.keys(d).length) return <Inicio hoje={hoje} />;
 
-  const deHoje = tarefas(d).filter((t) => t.data === hoje);
-  const abertas = deHoje.filter((t) => !t.feito && !ligado(t.evento));
-  const habs = habitosDaSemana(d, segunda);
-  const prox = proximaAcao(d);
-  const ativas = metas(d).filter((m) => m.status === 'ativa');
-  const ancoras = ativas.filter((m) => m.ancora);
-  const destaque = ancoras.length ? ancoras : ativas.slice(0, 3);
-  const exec = execucaoSemana(d, segunda);
-  const cons = consistencia(d, hoje);
-  const atr = atrasados(d, hoje);
-  const cor = correcoes(d, hoje);
-
+  const minima = ehMinima(d, seg), bloco = diaDoBloco(d, hoje);
+  const prox = proximaAcao(d, hoje);
+  const doDia = tarefas(d).filter((t) => t.data === hoje && !(prox?.tipo === 'tarefa' && prox.tarefa.id === t.id));
+  const habs = habitosNaSemana(d, seg);
+  const foco = semanaDe(d, seg).foco?.trim();
   return (
     <>
-      <header className="faixa-topo">
-        <div className="topo-linha">
-          <h1>{dataLonga(hoje)}</h1>
-          {n > 0 && <p>Semana {n} de 53{minima ? ', mínima' : ''}</p>}
-        </div>
-        <FaixaAno d={d} hoje={hoje} />
+      <header>
+        <h1>{dataLonga(hoje)}</h1>
+        <Ano d={d} hoje={hoje} />
       </header>
-      <div className="conteudo painel">
-        {vazio ? <Inicio /> : (
-          <>
-            <Secao titulo="Hoje" className="s-hoje" acao={<button type="button" className="icone" aria-label="Nova tarefa para hoje" onClick={() => setEditando(novaTarefa(hoje))}><Plus /></button>}>
-              {foco && <p className="foco"><small>Foco da semana</small>{foco}</p>}
-              {deHoje.length > 0 && <ul className="lista">{deHoje.map((t) => <LinhaTarefa key={t.id} t={t} onEditar={setEditando} />)}</ul>}
-              {!abertas.length && (prox ? <ProximaAcao m={prox} hoje={hoje} nenhuma={!deHoje.length} /> : !deHoje.length && <Vazio>Nenhuma tarefa para hoje.</Vazio>)}
-              {habs.length > 0 && (
-                <ul className="lista habitos-hoje" aria-label="Hábitos de hoje">
-                  {habs.map(({ h, alvo, min }) => {
-                    const ref = minima ? min : alvo;
-                    return (
-                      <li key={h.id} className="linha">
-                        <Marcador marcado={marcado(d, h.id, hoje)} onClick={() => alternarDia(h.id, hoje)}>
-                          {h.nome}
-                          <small>{diasFeitos(d, h.id, segunda)} de {ref} {ref === 1 ? 'dia' : 'dias'}{minima ? ', no piso' : ' na semana'}</small>
-                        </Marcador>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {!habs.length && <Vazio>Nenhum hábito ativo. <a href="#/habitos">Abrir hábitos</a></Vazio>}
-            </Secao>
-
-            <Secao titulo="Onde estou" className="s-estou">
-              <dl className="numeros">
-                <div><dt>Execução da semana</dt><dd>{exec === null ? <span className="sem">Sem registro</span> : emPct(exec)}</dd></div>
-                <div><dt>Consistência</dt><dd>{cons === null ? <span className="sem">Ainda sem dados</span> : emPct(cons)}</dd></div>
-              </dl>
-              {destaque.length ? (
-                <ul className="lista">{destaque.map((m) => <li key={m.id}><LinhaMeta m={m} /></li>)}</ul>
-              ) : <Vazio>Nenhuma meta ativa. <a href="#/metas">Criar meta</a></Vazio>}
-            </Secao>
-
-            {destaque.length > 0 && (
-              <Secao titulo="Onde quero chegar" className="s-chegar">
-                <ul className="lista visoes">
-                  {[...new Set(destaque.map((m) => m.pilar))].map((p) => (
-                    <li key={p}><small>{nomePilar(p)}</small>{cfg(d).visao?.[p]?.trim() || <a href="#/metas">Escrever a visão para dezembro</a>}</li>
-                  ))}
-                </ul>
-              </Secao>
-            )}
-
-            <Secao titulo="Atrasado" className="s-atrasado">
-              {!atr.length ? <Vazio>Nada atrasado.</Vazio> : (
-                <ul className="lista">
-                  {(todosAtrasos ? atr : atr.slice(0, 4)).map((a) =>
-                    a.tipo === 'tarefa' ? (
-                      <LinhaTarefa key={a.id} t={a.tarefa} onEditar={setEditando} detalhe={dataCurta(a.data)}
-                        acao={<button type="button" className="botao mini" aria-label={`Trazer para hoje: ${a.texto}`} onClick={() => moverTarefa(a.tarefa, hoje, 'Tarefa trazida para hoje.')}>Hoje</button>} />
-                    ) : (
-                      <li key={a.tipo + a.id} className="linha">
-                        {a.tipo === 'etapa' ? <Marcador redondo marcado={false} rotulo={`Concluir etapa: ${a.texto}`} onClick={() => alternarEtapa(a.meta.id, a.q)} /> : <span className="marcador-vago" />}
-                        <a className="linha-texto" href={`#/metas/${a.meta.id}`}>
-                          <span>{a.texto}</span><small>{a.tipo === 'etapa' ? `Etapa do ${a.q}º trimestre` : `Prazo em ${dataCompleta(a.data)}`}</small>
-                        </a>
-                      </li>
-                    ))}
-                </ul>
-              )}
-              {atr.length > 4 && !todosAtrasos && <button type="button" className="botao claro" onClick={() => setTodosAtrasos(true)}>Ver todos os {atr.length}</button>}
-            </Secao>
-
-            <Secao titulo="Precisa ser corrigido" className="s-corrigir">
-              {!cor.length && persistencia !== 'nao' ? <Vazio>Nada a corrigir.</Vazio> : (
-                <ul className="lista correcoes">
-                  {cor.map((c) => (
-                    <li key={c.id}>
-                      <p>{c.fato}<small>{c.sugestao}</small></p>
-                      {c.acao === 'minima' && <button type="button" className="botao mini" onClick={() => mudarSemana(segunda, { modo: 'minima' })}>Usar mínima</button>}
-                      {c.ir && <a className="icone" href={'#' + c.ir} aria-label={`Abrir: ${c.fato}`}><ChevronRight /></a>}
-                    </li>
-                  ))}
-                  {persistencia === 'nao' && (
-                    <li><p>O navegador não garantiu guardar os dados.<small>Instale o aplicativo na tela inicial e baixe um backup.</small></p>
-                      <a className="icone" href="#/mais" aria-label="Abrir backup"><ChevronRight /></a></li>
-                  )}
-                </ul>
-              )}
-            </Secao>
-
-            <Realizado />
-          </>
-        )}
+      <div className="colunas">
+        <div>
+          {prox ? <Destaque p={prox} hora={horaDoBloco(d)} aoConcluir={(m) => { concluirProxima(m); setSeguinte(m); }} />
+            : <div className="destaque"><h2 className="olho">Próxima ação</h2><p>{emAndamento(d).length ? 'Escreva a próxima ação de uma das suas metas.' : 'Nenhuma ação definida.'}</p><a className="botao" href="#/metas">Abrir metas</a></div>}
+          <Secao titulo="Hoje" lado={<button type="button" className="texto" onClick={() => setEditando(novaTarefa(hoje))}>Incluir</button>}>
+            {(foco || minima) && <p className="nota">{[foco && `Foco da semana: ${foco}`, minima && 'Semana mínima'].filter(Boolean).join('. ')}</p>}
+            <ul className="lista">
+              {bloco && acaoDeCarreira(d, seg) && <Ir titulo="Bloco de carreira" valor="Feito" href="#/carreira" />}
+              {bloco && <Ir titulo="Revisão semanal" detalhe="5 minutos" valor={revisaoSemanalFeita(d, seg) ? 'Feita' : undefined} href={`#/revisao/${seg}`} />}
+              {doDia.map((t) => <LinhaTarefa key={t.id} t={t} editar={setEditando} />)}
+              {habs.map(({ h, alvo, piso }) => (
+                <Marcar key={h.id} marcado={marcado(d, h.id, hoje)} titulo={h.nome} aoMarcar={() => alternarDia(h.id, hoje)}
+                  detalhe={`${diasFeitos(d, h.id, seg)} de ${plural(minima ? piso : alvo, 'dia', 'dias')}${minima ? ', no piso' : ''}`} />
+              ))}
+            </ul>
+            {!bloco && !doDia.length && !habs.length && <Vazio>Nada marcado para hoje.</Vazio>}
+          </Secao>
+        </div>
+        <Secao titulo="O ano">
+          <Estou hoje={hoje} />
+          <Dobra titulo="Onde quero chegar" valor="dezembro">
+            <dl className="fatos">{PILARES.map(([id, nome]) => <div key={id}><dt>{nome}</dt><dd>{cfg(d).visao?.[id]?.trim() || 'Visão não escrita'}</dd></div>)}</dl>
+          </Dobra>
+          <Atrasado hoje={hoje} editar={setEditando} />
+          <Corrigir hoje={hoje} seg={seg} />
+          <Realizei />
+          {persistencia === 'nao' && <p className="nota">O navegador não garantiu guardar os dados. Instale o aplicativo na tela inicial e <a href="#/mais">baixe um backup</a>.</p>}
+        </Secao>
       </div>
-      {editando && <TarefaFolha key={editando.id} tarefa={editando} onFechar={() => setEditando(null)} />}
+      {editando && <TarefaFolha key={editando.id} tarefa={editando} fechar={() => setEditando(null)} />}
+      {seguinte && <Seguinte meta={seguinte} fechar={() => setSeguinte(null)} />}
     </>
   );
 }
-
-function Inicio() {
+const Inicio = ({ hoje }: { hoje: string }) => (
+  <>
+    <header><h1>{dataLonga(hoje)}</h1><Ano d={{}} hoje={hoje} /></header>
+    <div className="destaque"><h2 className="olho">Para começar</h2><p>Restaure o seu backup ou crie a primeira meta</p>
+      <div className="acoes"><a className="botao" href="#/mais">Restaurar backup</a><a className="botao vazado" href="#/metas/nova">Criar meta</a></div></div>
+  </>
+);
+function Destaque({ p, hora, aoConcluir }: { p: Proxima; hora: string; aoConcluir: (m: Meta) => void }) {
   return (
-    <section className="inicio">
-      <h2>Comece pelo seu arquivo</h2>
-      <p>Se você já tem um backup, restaure-o. Se não, crie a primeira meta.</p>
+    <div className="destaque">
+      <h2 className="olho">Próxima ação{p.tipo === 'bloco' ? `, 60 minutos de carreira às ${hora}` : ''}</h2>
+      <p>{p.texto}</p>
       <div className="acoes">
-        <a className="botao" href="#/mais">Restaurar backup</a>
-        <a className="botao claro" href="#/metas/nova">Criar meta</a>
+        <button type="button" className="botao" onClick={() => (p.tipo === 'tarefa' ? alternarTarefa(p.tarefa) : aoConcluir(p.meta))}>Marcar como feita</button>
+        {p.tipo !== 'tarefa' && <a className="botao vazado" href={p.tipo === 'bloco' ? '#/carreira' : `#/metas/${p.meta.id}`}>Ver meta</a>}
       </div>
-    </section>
-  );
-}
-
-function ProximaAcao({ m, hoje, nenhuma }: { m: Meta; hoje: string; nenhuma: boolean }) {
-  return (
-    <div className="proxima">
-      <p><small>{nenhuma ? 'Nenhuma tarefa para hoje. Próxima ação possível' : 'Tarefas de hoje concluídas. Próxima ação possível'}</small>{m.proxima}</p>
-      <button type="button" className="botao mini" onClick={() => salvarTarefa({ id: novoId('t'), texto: m.proxima.trim(), data: hoje, pilar: m.pilar, feito: false, evento: '' })}>Fazer hoje</button>
     </div>
   );
 }
-
-export function LinhaMeta({ m, proxima }: { m: Meta; proxima?: boolean }) {
-  const d = useDados();
-  const hoje = useHoje();
-  const p = progresso(d, m);
+function Seguinte({ meta, fechar }: { meta: Meta; fechar: () => void }) {
+  const [t, setT] = useState('');
   return (
-      <button type="button" className="linha-meta" onClick={() => ir(`/metas/${m.id}`)}>
-        <span className="linha-meta-topo"><span>{m.titulo}</span><span className="num">{emPct(p)}</span></span>
-        <Barra valor={p} esperado={m.status === 'ativa' ? pontoEsperado(m, hoje) : 0} rotulo="Progresso" />
-        <small>{m.tipo === 'etapas' ? `${etapas(m).filter((t) => t.feito).length} de ${etapas(m).length} etapas` : deAlvo(valorAtual(d, m), m.alvo, m.unidade)}</small>
-        {proxima && m.status === 'ativa' && <span className="linha-meta-prox"><small>Próxima ação</small>{m.proxima?.trim() || 'Não definida'}</span>}
-      </button>
+    <Folha titulo="Qual é a próxima ação?" onFechar={fechar} onSalvar={() => { if (t.trim()) mudarMeta(meta.id, { proxima: t.trim() }); fechar(); }}>
+      <p className="nota">{meta.titulo}</p>
+      <Texto rotulo="Próxima ação" dica="Ela deve caber em até 60 minutos." value={t} onChange={(e) => setT(e.target.value)} />
+    </Folha>
   );
 }
-
-type Fato = { texto?: string; data?: string };
-function Realizado() {
-  const d = useDados();
-  const feitas = tarefas(d).filter((t) => t.feito);
-  const nEtapas = metas(d).flatMap(etapas).filter((t) => t.feito).length;
-  const dias = Object.keys(d).filter((k) => k.startsWith('hab-')).reduce((s, k) => s + Object.values(valor<Record<string, unknown[]>>(d, k, {})).reduce((a, x) => a + x.length, 0), 0);
-  const recentes = [
-    ...feitas.map((t) => ({ texto: t.texto, data: t.em ? deDate(new Date(t.em)) : t.data })),
-    ...valor<Fato[]>(d, 'wins', []).map((w) => ({ texto: String(w.texto ?? ''), data: String(w.data ?? '') })),
-  ].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 3);
+function Estou({ hoje }: { hoje: string }) {
+  const d = useDados(), ex = execucao(d, segundaDe(hoje)), co = consistencia(d, hoje);
   return (
-    <Secao titulo="Já realizei" className="s-feito">
-      {!feitas.length && !nEtapas && !dias ? <Vazio>O que você concluir aparece aqui.</Vazio> : (
-        <>
-          <dl className="numeros tres">
-            <div><dt>{feitas.length === 1 ? 'Tarefa' : 'Tarefas'}</dt><dd>{feitas.length}</dd></div>
-            <div><dt>{nEtapas === 1 ? 'Etapa' : 'Etapas'}</dt><dd>{nEtapas}</dd></div>
-            <div><dt>Hábitos marcados</dt><dd>{dias}</dd></div>
-          </dl>
-          <ul className="lista feitos">{recentes.map((r, i) => <li key={i}><span>{r.texto}</span>{r.data && <small className="num">{dataCurta(r.data)}</small>}</li>)}</ul>
-        </>
-      )}
-    </Secao>
+    <Dobra titulo="Onde estou" valor={ex === null ? 'semana sem registro' : `${emPct(ex)} na semana`}>
+      <dl className="pares">
+        <div><dt>Execução da semana</dt><dd>{ex === null ? 'Sem registro' : emPct(ex)}</dd></div>
+        <div><dt>Consistência</dt><dd>{co === null ? 'Sem dados' : emPct(co)}</dd></div>
+      </dl>
+      <ul className="pilares">{PILARES.map(([id, nome]) => {
+        const p = pilar(d, id, hoje);
+        return <li key={id}><span>{nome}</span><span className="valor">{p.tipo === 'ativo' ? emPct(p.valor) : p.tipo === 'pausa' ? 'em pausa' : 'sem meta'}</span>{p.tipo === 'ativo' && <Barra {...p} />}</li>;
+      })}</ul>
+      <p className="nota">O traço marca o ponto esperado para hoje.</p>
+    </Dobra>
+  );
+}
+function Atrasado({ hoje, editar }: { hoje: string; editar: (t: Tarefa) => void }) {
+  const l = atrasos(useDados(), hoje);
+  return (
+    <Dobra titulo="Atrasado" valor={l.length || 'nada'} destaque={l.length > 0}>
+      {l.length ? <ul className="lista">{l.map((a) => a.tarefa
+        ? <LinhaTarefa key={a.id} t={a.tarefa} editar={editar} comData acao={<button type="button" className="texto" aria-label={`Trazer para hoje: ${a.texto}`} onClick={() => moverTarefa(a.tarefa!, hoje)}>Hoje</button>} />
+        : a.q ? <Marcar key={a.id} marcado={false} titulo={a.texto} detalhe={a.detalhe} aoMarcar={() => alternarEtapa(a.meta!, a.q!)} />
+          : <Ir key={a.id} titulo={a.texto} detalhe={`${a.detalhe}, ${dataCurta(a.data)}`} href={`#/metas/${a.meta!.id}`} />)}</ul> : <Vazio>Nada atrasado.</Vazio>}
+    </Dobra>
+  );
+}
+function Corrigir({ hoje, seg }: { hoje: string; seg: string }) {
+  const l = correcoes(useDados(), hoje);
+  return (
+    <Dobra titulo="Precisa ser corrigido" valor={l.length || 'nada'} destaque={l.length > 0}>
+      {l.length ? <ul className="lista">{l.map((c, i) => (
+        <li key={i} className="linha correcao"><span className="corpo">{c.fato}<small>{c.sugestao}</small></span>
+          {c.minima ? <button type="button" className="texto" onClick={() => mudarSemana(seg, { modo: 'minima' })}>Usar mínima</button> : c.ir && <a className="texto" href={`#${c.ir}`} aria-label={`Ver: ${c.fato}`}>Ver</a>}</li>
+      ))}</ul> : <Vazio>Nada a corrigir.</Vazio>}
+    </Dobra>
+  );
+}
+function Realizei() {
+  const d = useDados();
+  const l = [
+    ...tarefas(d).filter((t) => t.feito).map((t) => ({ texto: t.texto, data: t.em ? deDate(new Date(t.em)) : t.data })),
+    ...realizados(d).map((c) => ({ texto: `Conversa: ${c.gabinete}`, data: c.data })),
+    ...valor<{ texto?: string; data?: string }[]>(d, 'wins', []).map((w) => ({ texto: w.texto ?? '', data: w.data ?? '' })),
+    ...metas(d).flatMap(etapas).filter((t) => t.feito).map((t) => ({ texto: t.texto, data: '' })),
+    ...(carreira(d).caminho ? [{ texto: 'Caminho decidido', data: '' }] : []),
+  ].sort((a, b) => b.data.localeCompare(a.data));
+  return (
+    <Dobra titulo="Já realizei" valor={l.length || 'nada ainda'} destaque={l.length > 0}>
+      {l.length ? <ul className="feitos">{l.slice(0, 12).map((x, i) => <li key={i}><span>{x.texto}</span>{x.data && <small>{dataCurta(x.data)}</small>}</li>)}</ul> : <Vazio>O que você concluir aparece aqui.</Vazio>}
+    </Dobra>
   );
 }

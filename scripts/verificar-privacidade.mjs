@@ -7,14 +7,15 @@ import { execSync } from 'node:child_process';
 const pessoais = existsSync('dados') ? readdirSync('dados').filter((f) => f.endsWith('.json')) : [];
 if (!pessoais.length) { console.log('Sem arquivo pessoal em dados/: nada a comparar.'); process.exit(0); }
 const plano = (s) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-const ESTRUTURA = new Set(['pilar', 'status', 'tipo', 'fonte', 'modo', 'id', 'data', 'inicio', 'prazo', 'h', 'off', 'min', 'evento', 'unidade']);
+const ESTRUTURA = new Set(['pilar', 'status', 'tipo', 'fonte', 'modo', 'id', 'data', 'inicio', 'prazo', 'h', 'off', 'min', 'evento', 'unidade', 'fimResidencia', 'blocoDia', 'blocoHora']);
 const COMUNS = new Set(['saúde', 'finanças']);
-const alvos = new Set();
+const alvos = new Set(), inteiros = new Set();
 const visitar = (x, k) => {
   if (Array.isArray(x)) x.forEach((y) => visitar(y, k));
   else if (x && typeof x === 'object') Object.entries(x).forEach(([c, y]) => visitar(y, c));
   else if (typeof x === 'string' && !ESTRUTURA.has(k)) {
     const p = plano(x).split(' ');
+    if (p.length >= 3) inteiros.add(plano(x));
     if (p.length < 4 && plano(x).length >= 10) alvos.add(plano(x));
     for (let i = 0; i + 4 <= p.length; i++) alvos.add(p.slice(i, i + 4).join(' '));
     // Palavras com maiúscula no meio da frase: nomes próprios e siglas.
@@ -30,7 +31,8 @@ const arquivos = [...new Set([...rastreados, ...(existsSync('dist') ? andar('dis
 let falhas = 0;
 for (const f of arquivos) {
   const t = ` ${plano(readFileSync(f, 'utf8'))} `;
-  const n = [...alvos].filter((a) => t.includes(` ${a} `));
+  // O Menos Feed tem textos de arte e filosofia: palavras soltas e nomes comuns coincidem. Ali vale o texto inteiro.
+  const n = [...(/(^|\/)menos-feed\//.test(f) ? inteiros : alvos)].filter((a) => t.includes(` ${a} `));
   if (n.length) { falhas++; console.error(`Dado pessoal em ${f}: ${n.length} ocorrência(s)${process.argv.includes('--detalhe') ? ' ' + n.join(' | ') : ''}`); }
 }
 if (rastreados.some((f) => f.startsWith('dados/'))) { falhas++; console.error('A pasta dados/ não está fora do repositório.'); }

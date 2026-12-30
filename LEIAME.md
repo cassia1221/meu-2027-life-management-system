@@ -17,8 +17,12 @@ Abra uma vez com internet. Depois disso, ele funciona sem conexão.
 ## Trazer seus dados
 
 1. Salve o arquivo de backup no celular.
-2. No aplicativo, abra **Mais** e toque em **Restaurar backup**.
-3. Confira o resumo e confirme. A restauração substitui tudo o que havia antes.
+2. No aplicativo instalado, abra **Mais** e toque em **Restaurar backup**.
+3. Confira as datas e o resumo, e confirme. O aplicativo avisa se o arquivo for mais antigo que os dados atuais. A restauração substitui tudo o que havia antes.
+
+## O que já funciona
+
+O aplicativo está sendo refeito em três etapas. A versão atual traz Painel, Metas, Decisão de carreira, Agenda, Hábitos, revisão semanal e backup. Finanças, Estudos e Saúde voltam na Etapa 2. Conquistas, Glow up, demais revisões e Ajustes entram na Etapa 3. Dados dessas áreas que estejam no seu backup continuam guardados.
 
 ## Fazer backup
 
@@ -41,5 +45,5 @@ O código é visível a qualquer pessoa. Seus dados não: a pasta `dados/` fica 
 | `npm ci` | instala as dependências |
 | `npm run dev` | abre para desenvolvimento |
 | `npm test` | testa os cálculos e o backup |
-| `npm run build` e `npm run e2e` | gera o pacote e testa os fluxos no tamanho de celular |
+| `npm run build` e `npm run e2e` | gera o pacote e testa os fluxos no tamanho de celular, também no motor do iPhone (`npx playwright install webkit` na primeira vez) |
 | `npm run privacidade` | procura dados pessoais no código e no pacote |
