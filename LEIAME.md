@@ -4,7 +4,7 @@ Aplicativo pessoal de planejamento. Funciona no celular e no computador, inclusi
 
 ## Abrir e instalar no celular
 
-O endereço do aplicativo aparece no GitHub, em **Settings**, depois **Pages**.
+Endereço: https://cassia1221.github.io/meu-2027-life-management-system/
 
 **iPhone:** abra o endereço no Safari, toque em Compartilhar e em "Adicionar à Tela de Início". Restaure o backup já no aplicativo instalado, porque o iPhone separa os dados dele dos dados do Safari.
 
@@ -26,11 +26,11 @@ Em **Mais**, toque em **Baixar backup** e guarde o arquivo em local seu, como o 
 
 Quando houver versão nova, o aplicativo mostra "Há uma nova versão". Toque em **Atualizar**. Seus dados são mantidos.
 
-## Publicar
+## Publicar uma versão nova
 
-A publicação é manual e ainda não foi feita. No plano gratuito do GitHub, o Pages exige repositório público. Quando essa escolha estiver feita, abra **Settings**, depois **Pages**, e em **Source** escolha **GitHub Actions**. Em seguida, abra a aba **Actions**, escolha **Publicar** e toque em **Run workflow**.
+A publicação é manual. No GitHub, abra a aba **Actions**, escolha **Publicar** e toque em **Run workflow**.
 
-Em repositório público, o código fica visível a qualquer pessoa. Seus dados não: a pasta `dados/` fica fora do repositório. Nunca envie um arquivo de backup para o GitHub.
+O código é visível a qualquer pessoa. Seus dados não: a pasta `dados/` fica fora do repositório. Nunca envie um arquivo de backup para o GitHub.
 
 ## Para quem for mexer no código
 
