@@ -1,9 +1,12 @@
-import { CalendarDays, Ellipsis, LayoutDashboard, ListChecks, Target } from 'lucide-react';
+import { BookOpen, CalendarDays, Ellipsis, HeartPulse, LayoutDashboard, ListChecks, Target, Wallet } from 'lucide-react';
 import { Component, useEffect, type ReactNode } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { fecharAviso, useAviso } from './nucleo/avisos';
 import { useRota } from './ui/rota';
 import { Agenda } from './telas/Agenda';
+import { Estudos } from './telas/Estudos';
+import { Financas } from './telas/Financas';
+import { Saude } from './telas/Saude';
 import { Habitos } from './telas/Habitos';
 import { Mais } from './telas/Mais';
 import { Metas } from './telas/Metas';
@@ -11,8 +14,11 @@ import { Painel } from './telas/Painel';
 
 const MENU = [
   ['painel', 'Painel', LayoutDashboard], ['metas', 'Metas', Target], ['agenda', 'Agenda', CalendarDays],
-  ['habitos', 'Hábitos', ListChecks], ['mais', 'Mais', Ellipsis],
+  ['habitos', 'Hábitos', ListChecks], ['financas', 'Finanças', Wallet], ['estudos', 'Estudos', BookOpen],
+  ['saude', 'Saúde', HeartPulse], ['mais', 'Mais', Ellipsis],
 ] as const;
+/** No celular, estas telas ficam dentro de "Mais". */
+const EM_MAIS: string[] = ['financas', 'estudos', 'saude'];
 
 export function App() {
   const [bruta, a, b] = useRota();
@@ -22,12 +28,12 @@ export function App() {
   useEffect(() => {
     scrollTo(0, 0);
     document.title = `${MENU.find((m) => m[0] === tela)![1]} · Meu 2027`;
-  }, [tela, a]);
+  }, [tela, tela === 'financas' ? '' : a]);
   return (
     <div className="app">
       <nav aria-label="Principal">
         <p className="marca">Meu 2027</p>
-        {MENU.map(([id, nome, Icone]) => <a key={id} href={`#/${id}`} aria-current={tela === id ? 'page' : undefined}><Icone aria-hidden="true" /><span>{nome}</span></a>)}
+        {MENU.map(([id, nome, Icone]) => <a key={id} href={`#/${id}`} className={EM_MAIS.includes(id) ? 'em-mais' : id === 'mais' && EM_MAIS.includes(tela) ? 'dentro' : undefined} aria-current={tela === id ? 'page' : undefined}><Icone aria-hidden="true" /><span>{nome}</span></a>)}
       </nav>
       <main>
         <Protecao key={tela}>
@@ -35,6 +41,9 @@ export function App() {
           {tela === 'metas' && <Metas id={a} />}
           {tela === 'agenda' && <Agenda visao={a} arg={b} />}
           {tela === 'habitos' && <Habitos />}
+          {tela === 'financas' && <Financas arg={a} />}
+          {tela === 'estudos' && <Estudos />}
+          {tela === 'saude' && <Saude />}
           {tela === 'mais' && <Mais />}
         </Protecao>
       </main>

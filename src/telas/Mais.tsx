@@ -1,4 +1,4 @@
-import { Download, Share2, Upload } from 'lucide-react';
+import { BookOpen, ChevronRight, Download, HeartPulse, Share2, Upload, Wallet } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { avisar } from '../nucleo/avisos';
 import { ler as lerBackup, montar, resumo, type Leitura } from '../nucleo/backup';
@@ -54,6 +54,11 @@ export function Mais() {
     <>
       <header className="titulo"><h1>Mais</h1></header>
       <div className="conteudo estreito">
+        <ul className="lista atalhos">
+          <li><a className="linha-botao" href="#/financas"><Wallet /><span>Finanças<small>Mês, reserva e fila de compras</small></span><ChevronRight /></a></li>
+          <li><a className="linha-botao" href="#/estudos"><BookOpen /><span>Estudos<small>Sessões, acertos e etapas do concurso</small></span><ChevronRight /></a></li>
+          <li><a className="linha-botao" href="#/saude"><HeartPulse /><span>Saúde<small>Registro do dia, consultas e exames</small></span><ChevronRight /></a></li>
+        </ul>
         <Secao titulo="Backup">
           <p>Seus dados ficam só neste aparelho. O arquivo de backup é a única cópia de segurança.</p>
           <p className="legenda">{ultimo ? `Último backup baixado em ${dataCompleta(ultimo)}.` : 'Nenhum backup baixado neste aparelho.'}</p>

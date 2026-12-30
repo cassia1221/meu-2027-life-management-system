@@ -96,7 +96,7 @@ function Detalhe({ m }: { m: Meta }) {
           <Barra valor={p} esperado={m.status === 'ativa' ? e : 0} rotulo="Progresso" />
           {m.status === 'ativa' && <p className="legenda">Ponto esperado hoje: {emPct(e)}.</p>}
           {m.tipo === 'numero' && (m.fonte ? (
-            <p className="legenda">Atualizada sozinha por: {FONTES.find((f) => f[0] === m.fonte)?.[1].toLowerCase()}.</p>
+            <p className="legenda">Atualizada sozinha por: {FONTES.find((f) => f[0] === m.fonte)?.[1].toLowerCase()}.{m.fonte !== 'revisoes' && <> <a className="toque" href={m.fonte === 'reserva' ? '#/financas' : '#/estudos'}>Registrar</a></>}</p>
           ) : (
             <div className="contador">
               <button type="button" className="botao claro" aria-label="Subtrair 1" onClick={() => somarNaMeta(m.id, -1)}><Minus /></button>

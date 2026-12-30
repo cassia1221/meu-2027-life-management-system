@@ -158,3 +158,28 @@ describe('precisa ser corrigido', () => {
     expect(ids(dias([1, 2, 1, 2, 3, 4, 4]), '2027-01-20')).not.toContain('humor');
   });
 });
+
+describe('finanças', () => {
+  const cfg = { reservaIni: 100, tetos: { '1': 3500 } };
+  it('caso de aceitação: saídas, sobra e excesso do cartão', () => {
+    const d = e({ cfg, 'fin-2027-01': { renda: 8500, fixos: 2000, cartao: 3600, outros: 1000, reserva: 500 } });
+    expect(c.resumoMes(d, '2027-01')).toMatchObject({ saidas: 6600, sobra: 1400, folga: -100, teto: 3500 });
+    expect([c.reservaAte(d, '2027-01'), c.reservaAte(d, '2027-06')]).toEqual([600, 600]);
+  });
+  it('mês sem lançamento, ou só com nota, fica vazio', () => {
+    expect(c.resumoMes(e({ cfg, 'fin-2027-01': { nota: 'x', teto: 1 } }), '2027-01')).toBeNull();
+    expect(c.resumoMes(e({ cfg, 'fin-2027-01': { renda: 10 } }), '2027-01')?.folga).toBeNull();
+  });
+  it('fila: 48 horas até 500 e 7 dias acima', () => {
+    const h = 3600000, x = (valor: unknown) => ({ texto: 'x', valor, t: 0 });
+    expect([c.podeComprar(x(500), 48 * h - 1), c.podeComprar(x(500), 48 * h)]).toEqual([false, true]);
+    expect([c.podeComprar(x('500,01'), 7 * 24 * h - 1), c.podeComprar(x('500,01'), 7 * 24 * h)]).toEqual([false, true]);
+    expect(c.valorDesistido([{ ...x(10), res: 'Desisti' }, { ...x(20), res: 'Comprei' }, x(5)])).toBe(10);
+  });
+});
+it('estudos: horas da semana e disciplina mais fraca primeiro', () => {
+  const s = (data: string, d: string, q: number, a: number) => ({ data, min: 45, d, q, a });
+  const d = e({ study: [s('2027-01-04', 'Alfa', 10, 9), s('2027-01-10', 'beta', 10, 3), s('2027-01-11', 'Beta ', 10, 5), s('2027-01-12', 'Gama', 0, 0)] });
+  expect(c.horasDaSemana(d, S1)).toBe(1.5);
+  expect(c.acertoPorDisciplina(d).map((x) => [x.nome, x.taxa])).toEqual([['beta', 0.4], ['Alfa', 0.9]]);
+});

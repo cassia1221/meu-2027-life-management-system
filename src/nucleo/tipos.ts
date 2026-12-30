@@ -18,6 +18,11 @@ export type Modo = 'normal' | 'minima';
 export type Semana = { foco?: string; modo?: Modo };
 export type Cfg = { estudoSem?: number; reservaIni?: number; tetos?: Record<string, number>; visao?: Record<string, string> };
 
+export type Compra = { id?: string; texto: string; valor: unknown; t: number; res?: string; resEm?: number };
+export type Sessao = { id?: string; data: string; min: unknown; d?: string; tema?: string; q?: unknown; a?: unknown };
+export type Consulta = { id: string; texto: string; data: string; feito: boolean };
+export type RegistroSaude = { mov?: unknown; sono?: unknown; energia?: unknown; humor?: unknown };
+
 export type Entrada = { v: unknown; t: number; [extra: string]: unknown };
 export type Dados = Record<string, Entrada>;
 
@@ -46,6 +51,9 @@ export const metas = (d: Dados) => valor<Meta[]>(d, 'goals', VAZIO);
 export const habitos = (d: Dados) => valor<Habito[]>(d, 'habits', VAZIO);
 export const tarefas = (d: Dados) => valor<Tarefa[]>(d, 'tasks', VAZIO);
 export const rotina = (d: Dados) => valor<ItemRotina[]>(d, 'routine', VAZIO);
+export const compras = (d: Dados) => valor<Compra[]>(d, 'wish', VAZIO);
+export const sessoes = (d: Dados) => valor<Sessao[]>(d, 'study', VAZIO);
+export const consultas = (d: Dados) => valor<Consulta[]>(d, 'consult', VAZIO);
 export const cfg = (d: Dados) => valor<Cfg>(d, 'cfg', {});
 export const semana = (d: Dados, segunda: string) => valor<Semana>(d, `week-${segunda}`, {});
 export const modoDa = (d: Dados, segunda: string): Modo => (semana(d, segunda).modo === 'minima' ? 'minima' : 'normal');

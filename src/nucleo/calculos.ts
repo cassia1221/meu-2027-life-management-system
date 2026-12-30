@@ -1,7 +1,7 @@
 import { ANO, SEMANAS, difDias, diasDaSemana, fimDoTrimestre, mesDe, segundaDe, somarDias, somarMeses, trimestreDe, type Dia } from './datas';
 import {
   MAX_TAREFAS_DIA, cfg, emReais, habitos, ligado, metas, modoDa, numero, tarefas, valor,
-  type Dados, type Habito, type Meta, type Tarefa, type VersaoHabito,
+  sessoes, type Compra, type Dados, type Habito, type Meta, type Tarefa, type VersaoHabito,
 } from './tipos';
 
 const fracao = (a: number, b: number) => (b > 0 ? Math.min(1, Math.max(0, a / b)) : 0);
@@ -61,8 +61,7 @@ const chavesDe = (d: Dados, prefixo: string) => Object.keys(d).filter((k) => k.s
 type Fin = Record<string, unknown>;
 export const reservaAcumulada = (d: Dados) =>
   numero(cfg(d).reservaIni) + chavesDe(d, 'fin-').reduce((s, k) => s + numero(valor<Fin>(d, k, {}).reserva), 0);
-type Sessao = { data?: string; min?: unknown; q?: unknown };
-const sessoesDoAno = (d: Dados) => valor<Sessao[]>(d, 'study', []).filter((s) => String(s.data ?? '').startsWith(ANO));
+const sessoesDoAno = (d: Dados) => sessoes(d).filter((s) => String(s.data ?? '').startsWith(ANO));
 export const horasDoAno = (d: Dados) => sessoesDoAno(d).reduce((s, x) => s + numero(x.min), 0) / 60;
 export const questoesDoAno = (d: Dados) => sessoesDoAno(d).reduce((s, x) => s + numero(x.q), 0);
 export const revisaoFeita = (d: Dados, mes: string) =>
@@ -147,7 +146,7 @@ export function correcoes(d: Dados, hoje: Dia): Correcao[] {
     const fatura = numero(valor<Fin>(d, `fin-${mes}`, {}).cartao);
     const teto = tetoDoMes(d, mes);
     if (teto > 0 && fatura > teto)
-      r.push({ id: `teto-${mes}`, fato: `Fatura de ${mes.slice(5)}/${mes.slice(0, 4)} acima do teto em ${emReais(fatura - teto)}.`, sugestao: 'Coloque a próxima compra não essencial na fila de espera.' });
+      r.push({ id: `teto-${mes}`, fato: `Fatura de ${mes.slice(5)}/${mes.slice(0, 4)} acima do teto em ${emReais(fatura - teto)}.`, sugestao: 'Coloque a próxima compra não essencial na fila de espera.', ir: `/financas/${mes}` });
   }
   const abertasHoje = tarefas(d).filter((t) => t.data === hoje && !t.feito && !ligado(t.evento)).length;
   if (abertasHoje > MAX_TAREFAS_DIA)
@@ -172,3 +171,42 @@ export const proximaAcao = (d: Dados) => {
   const ativas = metas(d).filter((m) => m.status === 'ativa' && m.proxima?.trim());
   return ativas.find((m) => m.ancora) ?? ativas[0] ?? null;
 };
+
+/* Finanças do mês */
+export const MESES = Array.from({ length: 12 }, (_, i) => `${ANO}-${String(i + 1).padStart(2, '0')}`);
+const CAMPOS_FIN = ['renda', 'fixos', 'cartao', 'outros', 'reserva'] as const;
+/** null quando o mês não tem nenhum lançamento, para não parecer um mês de valores zerados. */
+export function resumoMes(d: Dados, mes: string) {
+  const f = valor<Fin>(d, `fin-${mes}`, {});
+  const tem = (c: string) => f[c] != null && f[c] !== '';
+  if (!CAMPOS_FIN.some(tem)) return null;
+  const [renda, fixos, cartao, outros, guardado] = CAMPOS_FIN.map((c) => numero(f[c]));
+  const saidas = fixos + cartao + outros;
+  const teto = tetoDoMes(d, mes);
+  return { renda, saidas, guardado, sobra: renda - saidas - guardado, cartao, teto, folga: teto > 0 && tem('cartao') ? teto - cartao : null };
+}
+export const reservaAte = (d: Dados, mes: string) =>
+  numero(cfg(d).reservaIni) + MESES.filter((m) => m <= mes).reduce((s, m) => s + numero(valor<Fin>(d, `fin-${m}`, {}).reserva), 0);
+
+/* Fila de compras */
+const HORA = 3600000;
+export const liberaEm = (c: Compra) => numero(c.t) + (numero(c.valor) <= 500 ? 48 : 7 * 24) * HORA;
+export const podeComprar = (c: Compra, agora: number) => agora >= liberaEm(c);
+export const valorDesistido = (l: Compra[]) => l.filter((c) => c.res === 'Desisti').reduce((s, c) => s + numero(c.valor), 0);
+
+/* Estudos */
+export const horasDaSemana = (d: Dados, segunda: Dia) => {
+  const fim = somarDias(segunda, 6);
+  return sessoes(d).filter((s) => s.data >= segunda && s.data <= fim).reduce((t, s) => t + numero(s.min), 0) / 60;
+};
+export function acertoPorDisciplina(d: Dados) {
+  const g = new Map<string, { nome: string; q: number; a: number }>();
+  for (const s of sessoes(d)) {
+    const nome = String(s.d ?? '').trim() || 'Sem disciplina', q = numero(s.q);
+    if (q <= 0) continue;
+    const k = nome.toLocaleLowerCase('pt-BR'), x = g.get(k) ?? { nome, q: 0, a: 0 };
+    x.q += q; x.a += Math.min(q, numero(s.a));
+    g.set(k, x);
+  }
+  return [...g.values()].map((x) => ({ ...x, taxa: x.a / x.q })).sort((a, b) => a.taxa - b.taxa || b.q - a.q);
+}

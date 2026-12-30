@@ -37,12 +37,12 @@ export function Agenda({ visao, arg }: { visao?: string; arg?: string }) {
 }
 type P = { d: Dados; hoje: string; editar: (t: Tarefa) => void };
 
-export function Navegar({ titulo, sub, antes, depois }: { titulo: string; sub?: string; antes: () => void; depois: () => void }) {
+export function Navegar({ titulo, sub, antes, depois, inicio, fim }: { titulo: string; sub?: string; antes: () => void; depois: () => void; inicio?: boolean; fim?: boolean }) {
   return (
     <div className="navegar">
-      <button type="button" className="icone" aria-label="Anterior" onClick={antes}><ChevronLeft /></button>
+      <button type="button" className="icone" aria-label="Anterior" disabled={inicio} onClick={antes}><ChevronLeft /></button>
       <p aria-live="polite"><strong>{titulo}</strong>{sub && <small>{sub}</small>}</p>
-      <button type="button" className="icone" aria-label="Seguinte" onClick={depois}><ChevronRight /></button>
+      <button type="button" className="icone" aria-label="Seguinte" disabled={fim} onClick={depois}><ChevronRight /></button>
     </div>
   );
 }

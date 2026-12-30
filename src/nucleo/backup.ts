@@ -1,5 +1,5 @@
 import { diaValido } from './datas';
-import { habitos, ligado, metas, rotina, tarefas, type Dados } from './tipos';
+import { habitos, ligado, metas, rotina, sessoes, tarefas, type Dados } from './tipos';
 
 export const APP = 'meu-2027';
 export const VERSAO = 1;
@@ -39,6 +39,8 @@ function conferir(chave: string, v: unknown): string | null {
       for (const c of TEXTOS[chave] ?? []) if (typeof x[c] !== 'string') return `${onde} está sem o campo "${c}".`;
       for (const c of OPCIONAIS_TEXTO) if (x[c] != null && typeof x[c] !== 'string') return `${onde} tem um valor inválido em "${c}".`;
       for (const c of ['data', 'inicio', 'prazo']) if (x[c] != null && x[c] !== '' && !diaValido(x[c])) return `${onde} tem uma data inválida.`;
+      if (chave === 'study' && !diaValido(x.data)) return `${onde} está sem data.`;
+      if (chave === 'wish' && (typeof x.texto !== 'string' || typeof x.t !== 'number')) return `${onde} está incompleto.`;
       if (chave === 'goals') {
         if (x.tipo !== 'numero' && x.tipo !== 'etapas') return `${onde} está sem o tipo de acompanhamento.`;
         if (x.trims != null && (!Array.isArray(x.trims) || !x.trims.every((t) => obj(t) && [1, 2, 3, 4].includes(t.q as number) && typeof t.texto === 'string')))
@@ -52,6 +54,7 @@ function conferir(chave: string, v: unknown): string | null {
   if (/^(cfg|exam|rev-ano|revt-[1-4])$/.test(chave) || /^(week-\d{4}-\d{2}-\d{2}|(hab|fin|sau|revm)-\d{4}-\d{2})$/.test(chave)) {
     if (!obj(v)) return `O registro "${chave}" não está no formato esperado.`;
     if (chave.startsWith('hab-') && !Object.values(v).every((x) => Array.isArray(x))) return `O registro "${chave}" tem marcações inválidas.`;
+    if (chave.startsWith('sau-') && !Object.values(v).every(obj)) return `O registro "${chave}" tem dias inválidos.`;
   }
   return null; // chaves desconhecidas são preservadas sem conferência
 }
@@ -81,6 +84,7 @@ export function resumo(d: Dados): string[] {
     `${pl(h.length - espera, 'hábito ativo', 'hábitos ativos')} e ${espera} em espera`,
     pl(tarefas(d).length, 'tarefa', 'tarefas'),
     pl(rotina(d).length, 'horário na rotina', 'horários na rotina'),
+    pl(sessoes(d).length, 'sessão de estudo', 'sessões de estudo'),
     pl(Object.keys(d).filter((k) => /^(hab|fin|sau|dia)-/.test(k)).length, 'mês com registros', 'meses com registros'),
   ];
 }
