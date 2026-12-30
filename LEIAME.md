@@ -22,7 +22,7 @@ Abra uma vez com internet. Depois disso, ele funciona sem conexão.
 
 ## O que já funciona
 
-O aplicativo está sendo refeito em três etapas. A versão atual traz Painel, Metas, Decisão de carreira, Agenda, Hábitos, revisão semanal e backup. Finanças, Estudos e Saúde voltam na Etapa 2. Conquistas, Glow up, demais revisões e Ajustes entram na Etapa 3. Dados dessas áreas que estejam no seu backup continuam guardados.
+O aplicativo está sendo refeito em três etapas. A versão atual traz Painel, Metas, Decisão de carreira, Agenda, Hábitos, revisão semanal, Finanças, Estudos, Saúde e backup. Conquistas, Glow up, demais revisões e Ajustes entram na Etapa 3. Dados dessas áreas que estejam no seu backup continuam guardados.
 
 ## Fazer backup
 

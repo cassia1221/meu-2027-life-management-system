@@ -84,7 +84,7 @@ function Detalhe({ m }: { m: Meta }) {
       <Secao titulo="Progresso" lado={<span className="valor">{emPct(p)}</span>}>
         <Barra valor={p} esperado={ativa ? e : 0} />
         <p className="nota">{medida(d, m)}{ativa ? `. Ponto esperado hoje: ${emPct(e)}.` : '.'}</p>
-        {m.tipo === 'numero' && (m.fonte ? <p className="nota">Atualizado sozinho. Origem: {FONTES.find((f) => f[0] === m.fonte)?.[1].toLowerCase()}.</p> : (
+        {m.tipo === 'numero' && (m.fonte ? <p className="nota">Atualizado sozinho. Origem: {FONTES.find((f) => f[0] === m.fonte)?.[1].toLowerCase()}.{m.fonte !== 'revisoes' && <> <a href={m.fonte === 'reserva' ? '#/financas' : '#/estudos'}>Abrir</a></>}</p> : (
           <div className="contador">
             <button type="button" className="icone borda" aria-label="Subtrair 1" onClick={() => somarNaMeta(m, -1)}><Minus /></button>
             <Entrada rotulo="Valor atual" key={m.atual} inputMode="decimal" defaultValue={String(numero(m.atual)).replace('.', ',')} onBlur={(ev) => { const v = Math.max(0, numero(ev.target.value)); if (v !== numero(m.atual)) mudarMeta(m.id, { atual: v }); }} />

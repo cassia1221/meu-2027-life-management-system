@@ -1,15 +1,13 @@
 import { ANO, SEMANAS, deDate, difDias, diasDaSemana, fimDoTrimestre, mesDe, nomeMes, paraDate, segundaDe, somarDias, somarMeses, trimestreDe, type Dia } from './datas';
 import {
-  LIMITE, PISO_RENDA, PREPARO, carreira, cfg, ehMinima, emReais, habitos, ligado, metas, numero, plural, semanaDe, tarefas, valor,
-  type Dados, type Habito, type Meta, type Tarefa, type VersaoHabito,
+  LIMITE, PISO_RENDA, PREPARO, carreira, cfg, ehMinima, emReais, habitos, ligado, metas, numero, plural, semanaDe, sessoes, tarefas, valor,
+  type Compra, type Dados, type Habito, type Meta, type Tarefa, type VersaoHabito,
 } from './tipos';
 
 const razao = (a: number, b: number) => (b > 0 ? Math.min(1, Math.max(0, a / b)) : 0);
 const media = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const soma = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
 type Registro = Record<string, unknown>;
-type Sessao = { data?: string; min?: unknown; q?: unknown };
-const sessoes = (d: Dados) => valor<Sessao[]>(d, 'study', []);
 
 /* Hábitos */
 export function versaoNaSemana(h: Habito, segunda: Dia): VersaoHabito | null {
@@ -103,6 +101,37 @@ export function mesesCobertos(d: Dados): number | null {
 export const tetoDoMes = (d: Dados, mes: string) =>
   numero(valor<Registro>(d, `fin-${mes}`, {}).teto) || numero(cfg(d).tetos?.[String(trimestreDe(mes + '-01'))]);
 
+export const MESES = Array.from({ length: 12 }, (_, i) => somarMeses(`${ANO}-01`, i));
+const LANCAMENTOS = ['renda', 'fixos', 'cartao', 'outros', 'reserva'];
+/** null quando o mês não tem lançamento: ele aparece vazio, e não zerado. */
+export function mesFinanceiro(d: Dados, mes: string) {
+  const f = valor<Registro>(d, `fin-${mes}`, {});
+  if (!LANCAMENTOS.some((c) => f[c] != null && f[c] !== '')) return null;
+  const teto = tetoDoMes(d, mes), renda = numero(f.renda), gasto = saidas(f), guardado = numero(f.reserva);
+  return { renda, saidas: gasto, guardado, sobra: renda - gasto - guardado, folga: teto > 0 ? teto - numero(f.cartao) : null };
+}
+/** Compras: até R$ 500,00, 48 horas; acima disso, 7 dias. */
+export const liberaEm = (c: Compra) => numero(c.t) + (numero(c.valor) <= 500 ? 2 : 7) * 86400000;
+export const valorDesistido = (l: Compra[]) => soma(l.filter((c) => c.res === 'Desisti').map((c) => numero(c.valor)));
+
+/* Estudos */
+export const horasDaSemana = (d: Dados, segunda: Dia) => soma(sessoes(d).filter((s) => naSemana(s.data, segunda)).map((s) => numero(s.min))) / 60;
+export function totalDeEstudos(d: Dados) {
+  const l = sessoes(d).filter((s) => String(s.data ?? '').startsWith(ANO)), q = soma(l.map((s) => numero(s.q)));
+  return { horas: soma(l.map((s) => numero(s.min))) / 60, questoes: q, acerto: q ? soma(l.map((s) => Math.min(numero(s.a), numero(s.q)))) / q : null };
+}
+/** A disciplina mais fraca vem primeiro. */
+export function porDisciplina(d: Dados) {
+  const g = new Map<string, { nome: string; q: number; a: number }>();
+  for (const s of sessoes(d)) {
+    const nome = s.d?.trim() || 'Sem disciplina', q = numero(s.q), k = nome.toLocaleLowerCase('pt-BR');
+    if (q <= 0) continue;
+    const x = g.get(k) ?? { nome, q: 0, a: 0 };
+    g.set(k, { ...x, q: x.q + q, a: x.a + Math.min(q, numero(s.a)) });
+  }
+  return [...g.values()].map((x) => ({ ...x, taxa: x.a / x.q })).sort((x, y) => x.taxa - y.taxa || y.q - x.q);
+}
+
 /* Metas */
 export const etapas = (m: Meta) => (Array.isArray(m.trims) ? m.trims : []);
 export const revisaoMensalFeita = (d: Dados, mes: string) =>
@@ -190,7 +219,7 @@ export function todasCorrecoes(d: Dados, hoje: Dia): Correcao[] {
 
   for (const mes of [mesDe(hoje), somarMeses(mesDe(hoje), -1)]) {
     const teto = tetoDoMes(d, mes), excesso = numero(valor<Registro>(d, `fin-${mes}`, {}).cartao) - teto;
-    if (teto > 0 && excesso > 0) r.push({ regra: 6, fato: `Fatura de ${nomeMes(mes).toLowerCase()} ${emReais(excesso)} acima do teto`, sugestao: 'Coloque a próxima compra não essencial na fila de espera.' });
+    if (teto > 0 && excesso > 0) r.push({ regra: 6, fato: `Fatura de ${nomeMes(mes).toLowerCase()} ${emReais(excesso)} acima do teto`, sugestao: 'Coloque a próxima compra não essencial na fila de espera.', ir: `/financas/${mes}` });
   }
   for (const m of ativas) if (m.tipo === 'numero') {
     const e = decorrido(m, hoje);

@@ -21,6 +21,10 @@ export type Habito = { id: string; nome: string; pilar: string; alvo: number; mi
 export type Tarefa = { id: string; texto: string; data: string; pilar: string; feito: boolean; evento: Marca; em?: number };
 export type ItemRotina = { id: string; h: string; texto: string; min: Marca };
 export type Semana = { foco?: string; modo?: string; fiz?: string; travou?: string; proxima?: string; semExtra?: string };
+/* Backups antigos podem trazer estes itens sem `id`; por isso a posição na lista é a referência. */
+export type Compra = { id?: string; texto: string; valor: number; t: number; res?: string };
+export type Sessao = { id?: string; data: string; min: number; d?: string; tema?: string; q?: number; a?: number };
+export type Consulta = { id: string; texto: string; data: string; feito: boolean };
 export type Cfg = { estudoSem?: number; reservaIni?: number; tetos?: Record<string, number>; visao?: Record<string, string> };
 
 export const SITUACOES = [
@@ -63,6 +67,9 @@ export const rotina = (d: Dados) => valor<ItemRotina[]>(d, 'routine', []);
 export const cfg = (d: Dados) => valor<Cfg>(d, 'cfg', {});
 export const semanaDe = (d: Dados, segunda: Dia) => valor<Semana>(d, `week-${segunda}`, {});
 export const ehMinima = (d: Dados, segunda: Dia) => semanaDe(d, segunda).modo === 'minima';
+export const sessoes = (d: Dados) => valor<Sessao[]>(d, 'study', []);
+export const compras = (d: Dados) => valor<Compra[]>(d, 'wish', []);
+export const consultas = (d: Dados) => valor<Consulta[]>(d, 'consult', []);
 export const carreira = (d: Dados) => valor<Carreira>(d, 'carreira', {});
 
 /* Números */

@@ -2,7 +2,7 @@ import { avisar } from './avisos';
 import { conflitoHabito, conflitoMeta } from './calculos';
 import { hojeLocal, mesDe, segundaDe, type Dia } from './datas';
 import { ler, mudar } from './loja';
-import { habitos, ligado, metas, numero, type Carreira, type Cfg, type Habito, type ItemRotina, type Meta, type Semana, type Tarefa, type VersaoHabito } from './tipos';
+import { habitos, ligado, metas, numero, type Carreira, type Cfg, type Compra, type Consulta, type Sessao, type Habito, type ItemRotina, type Meta, type Semana, type Tarefa, type VersaoHabito } from './tipos';
 
 export const novoId = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 type ComId = { id: string };
@@ -72,6 +72,39 @@ export const excluirTarefa = (id: string) => excluir<Tarefa>('tasks', id, 'Item 
 export const salvarRotina = (r: ItemRotina) => salvar('routine', r);
 export const excluirRotina = (id: string) => excluir<ItemRotina>('routine', id, 'Horário excluído.');
 export const mudarSemana = (segunda: Dia, p: Semana) => mudar<Semana>(`week-${segunda}`, {}, (s) => ({ ...s, ...p }));
+
+/* Finanças: campo apagado sai do registro, e o que não reconhecemos permanece. */
+export const mudarMes = (mes: string, campo: string, v: number | string | null) =>
+  mudar<Record<string, unknown>>(`fin-${mes}`, {}, ({ [campo]: _antes, ...resto }) => (v === null || v === '' ? resto : { ...resto, [campo]: v }));
+
+/* Compras e sessões: a posição na lista é a referência. */
+const naPosicao = <T>(k: string, i: number | null, x: T) => mudar<T[]>(k, [], (l) => (i === null ? [...l, x] : l.map((y, j) => (j === i ? { ...y, ...x } : y))));
+function tirarPosicao<T>(k: string, i: number, texto: string) {
+  const x = ((ler()[k]?.v as T[]) ?? [])[i];
+  if (x === undefined) return;
+  mudar<T[]>(k, [], (l) => l.filter((_, j) => j !== i));
+  avisar(texto, () => mudar<T[]>(k, [], (l) => [...l.slice(0, i), x, ...l.slice(i)]));
+}
+export const salvarCompra = (i: number | null, c: Compra) => naPosicao('wish', i, c);
+export const excluirCompra = (i: number) => tirarPosicao<Compra>('wish', i, 'Compra excluída.');
+export const reabrirCompra = (i: number) => mudar<Compra[]>('wish', [], (l) => l.map((c, j) => { if (j !== i) return c; const { res: _r, ...resto } = c; return resto; }));
+export function decidirCompra(i: number, res: 'Desisti' | 'Comprei') {
+  mudar<Compra[]>('wish', [], (l) => l.map((c, j) => (j === i ? { ...c, res } : c)));
+  avisar(res === 'Desisti' ? 'Desistência registrada.' : 'Compra registrada.', () => reabrirCompra(i));
+}
+export const salvarSessao = (i: number | null, s: Sessao) => naPosicao('study', i, s);
+export const excluirSessao = (i: number) => tirarPosicao<Sessao>('study', i, 'Sessão excluída.');
+export const mudarConcurso = (campo: string, v: string) => mudar<Record<string, unknown>>('exam', {}, (x) => ({ ...x, [campo]: v }));
+
+/* Saúde */
+export const mudarSaude = (dia: Dia, campo: string, v: string | number | null) =>
+  mudar<Record<string, Record<string, unknown>>>(`sau-${mesDe(dia)}`, {}, (m) => {
+    const { [dia.slice(8)]: atual, ...outros } = m, { [campo]: _antes, ...resto } = atual ?? {};
+    const novo = v === null ? resto : { ...resto, [campo]: v };
+    return Object.keys(novo).length ? { ...outros, [dia.slice(8)]: novo } : outros;
+  });
+export const salvarConsulta = (c: Consulta) => salvar('consult', c);
+export const excluirConsulta = (id: string) => excluir<Consulta>('consult', id, 'Item excluído.');
 
 /* Decisão de carreira */
 export const mudarCarreira = (p: Partial<Carreira>) => mudar<Carreira>('carreira', {}, (c) => ({ ...c, ...p }));

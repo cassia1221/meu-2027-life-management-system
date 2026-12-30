@@ -157,4 +157,22 @@ describe('precisa ser corrigido', () => {
     for (let h = '2026-12-28'; h < '2028-01-05'; h = somarDias(h, 9)) { const r = regras(d, h); expect(r).toEqual([...r].sort((a, b) => a - b)); }
   });
 });
+describe('finanças, compras e estudos', () => {
+  it('caso de aceitação de janeiro', () => {
+    const d = D({ cfg: { tetos: { 1: 3500 } }, 'fin-2027-01': { renda: 8500, fixos: 2000, cartao: 3600, outros: 1000, reserva: 500 }, 'fin-2027-02': { nota: 'x', teto: 10 } });
+    expect(c.mesFinanceiro(d, '2027-01')).toEqual({ renda: 8500, saidas: 6600, guardado: 500, sobra: 1400, folga: -100 });
+    expect(c.mesFinanceiro(d, '2027-02')).toBeNull();
+    expect([c.tetoDoMes(d, '2027-02'), c.tetoDoMes(d, '2027-03'), c.reservaAcumulada(d)]).toEqual([10, 3500, 500]);
+  });
+  it('espera de 48 horas até R$ 500,00 e de 7 dias acima disso', () => {
+    expect([500, 500.01].map((valor) => c.liberaEm({ texto: 'x', valor, t: 0 }) / 3600000)).toEqual([48, 168]);
+    expect(c.valorDesistido([{ texto: 'a', valor: 100, t: 0, res: 'Desisti' }, { texto: 'b', valor: 50, t: 0, res: 'Comprei' }, { texto: 'c', valor: 9, t: 0 }])).toBe(100);
+  });
+  it('horas da semana e do ano, e disciplina mais fraca primeiro', () => {
+    const d = D({ study: [{ data: '2027-01-04', min: 30, d: 'Civil', q: 10, a: 9 }, { data: '2027-01-10', min: 60, d: 'Penal ', q: 10, a: 4 }, { data: '2027-01-11', min: 30, d: 'civil', q: 10, a: 7 }] });
+    expect(c.horasDaSemana(d, S2)).toBe(1.5);
+    expect(c.totalDeEstudos(d)).toEqual({ horas: 2, questoes: 30, acerto: 20 / 30 });
+    expect(c.porDisciplina(d).map((x) => [x.nome, x.q, x.taxa])).toEqual([['Penal', 10, 0.4], ['Civil', 20, 0.8]]);
+  });
+});
 it('números no formato brasileiro', () => expect(['1.250,50', '8.500', '3,5', '10.5', '', 'x', null].map(numero)).toEqual([1250.5, 8500, 3.5, 10.5, 0, 0, 0]));

@@ -4,7 +4,7 @@ import { ler as lerArquivo, montar, resumo, ultimaMudanca, type Leitura } from '
 import { dataCompleta, hojeLocal } from '../nucleo/datas';
 import { ler, lerExtras, pedirPersistencia, substituirTudo, useDados, usePersistencia } from '../nucleo/loja';
 import { Folha } from '../ui/Folha';
-import { Entrada, Secao, Segmentos, Vazio } from '../ui/elementos';
+import { Entrada, Ir, Secao, Segmentos, Vazio } from '../ui/elementos';
 import { ir } from '../ui/rota';
 import { aplicarTema, lerTema } from '../ui/tema';
 
@@ -44,6 +44,11 @@ export function Mais() {
   return (
     <>
       <header><h1>Mais</h1></header>
+      <ul className="lista atalhos">
+        <Ir titulo="Finanças" detalhe="Mês, reserva e fila de compras" href="#/financas" />
+        <Ir titulo="Estudos" detalhe="Sessões, acertos e etapas do concurso" href="#/estudos" />
+        <Ir titulo="Saúde" detalhe="Registro do dia, consultas e exames" href="#/saude" />
+      </ul>
       <Secao titulo="Backup">
         <p>Seus dados ficam só neste aparelho. O arquivo de backup é a sua cópia de segurança.</p>
         <p className="nota">{ultimo ? `Último backup em ${dataCompleta(ultimo)}.` : 'Nenhum backup baixado neste aparelho.'}</p>

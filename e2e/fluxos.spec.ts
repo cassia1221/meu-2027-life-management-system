@@ -218,7 +218,97 @@ test('contratos só aparecem em 01/10/2027, e o intervalo sem renda em 31/08', a
   await expect(page.getByRole('heading', { name: 'Contratos' })).toBeVisible();
 });
 
-const TELAS = ['painel', 'metas', 'metas/g1', 'carreira', 'agenda/semana', 'agenda/mes', 'agenda/tarefas', 'agenda/rotina', 'revisao/2027-01-04', 'habitos', 'mais', 'metas/nova'];
+test('finanças: caso de aceitação, gráfico e tabela', async ({ page }) => {
+  await restaurar(page, { ...base, cfg: { v: { tetos: { 1: 3500 } }, t: 1 } });
+  await page.goto('/#/financas');
+  const r = page.getByLabel('Resumo do mês');
+  await expect(r).toContainText('Sem registro');
+  for (const [nome, v] of [['Renda líquida', '8.500,00'], ['Financiamentos e fixos', '2000'], ['Fatura do cartão', '3600'], ['Outros gastos', '1.000'], ['Valor guardado', '500']]) await page.getByLabel(nome).fill(v);
+  await page.getByLabel('Nota do mês').fill('Uma nota');
+  await expect(page.getByLabel('Valor guardado')).toHaveValue('500,00');
+  for (const t of [/Saídas\s*R\$\s6\.600,00/, /Sobra\s*R\$\s1\.400,00/, /Cartão acima do teto\s*R\$\s100,00/, /Reserva acumulada\s*R\$\s500,00/]) await expect(r).toContainText(t);
+  await page.getByRole('button', { name: 'Ver em tabela' }).click();
+  await expect(page.getByRole('row', { name: /jan/ })).toContainText('6.600,00');
+  await page.getByRole('button', { name: 'Próximo' }).click();
+  await expect(r).toContainText('Sem registro');
+  await expect(page.getByLabel('Renda líquida')).toHaveValue('');
+  await page.goto('/#/painel');
+  await page.getByRole('button', { name: /^Precisa ser corrigido/ }).click();
+  await expect(page.getByText(/100,00 acima do teto/)).toBeVisible();
+  const f = (await exportar(page)).dados['fin-2027-01'].v;
+  expect(f).toEqual({ renda: 8500, fixos: 2000, cartao: 3600, outros: 1000, reserva: 500, nota: 'Uma nota' });
+  await page.goto('/#/financas/2027-01');
+  await page.getByLabel('Valor guardado').fill('');
+  expect((await exportar(page)).dados['fin-2027-01'].v.reserva).toBeUndefined();
+});
+
+test('fila de compras: Comprei só depois do prazo; Desisti sempre', async ({ page }) => {
+  await restaurar(page);
+  await page.goto('/#/financas');
+  const f = page.getByRole('region', { name: 'Fila de compras' });
+  for (const [nome, v] of [['Barato', '500'], ['Caro', '500,01']]) {
+    await f.getByRole('button', { name: 'Incluir' }).click();
+    await folha(page).getByLabel('Item').fill(nome);
+    await folha(page).getByLabel('Valor total').fill(v);
+    await folha(page).getByRole('button', { name: 'Salvar' }).click();
+  }
+  await expect(f.getByRole('button', { name: /^Desisti/ })).toHaveCount(2);
+  await expect(f.getByRole('button', { name: /^Comprei/ })).toHaveCount(0);
+  await hora(page, '2027-01-08T21:31:00-03:00');
+  await page.reload();
+  await expect(f.getByRole('button', { name: 'Comprei: Barato' })).toBeVisible();
+  await expect(f.getByRole('button', { name: 'Comprei: Caro' })).toHaveCount(0);
+  await f.getByRole('button', { name: 'Desisti: Caro' }).click();
+  await expect(f).toContainText(/500,01 em compras das quais você desistiu/);
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(f.getByRole('button', { name: 'Desisti: Caro' })).toBeVisible();
+});
+
+test('estudos: registrar, conferir acertos e excluir com desfazer', async ({ page }) => {
+  await restaurar(page, { ...base, cfg: { v: { estudoSem: 3 }, t: 1 } });
+  await page.goto('/#/estudos');
+  await page.getByRole('button', { name: 'Registrar sessão' }).click();
+  await folha(page).getByLabel('Minutos').fill('90');
+  await folha(page).getByLabel('Disciplina').fill('Direito Civil');
+  await folha(page).getByLabel('Questões').fill('10');
+  await folha(page).getByLabel('Acertos').fill('11');
+  await folha(page).getByRole('button', { name: 'Salvar' }).click();
+  await expect(folha(page).getByRole('alert')).toContainText('não podem passar');
+  await folha(page).getByLabel('Acertos').fill('7');
+  await folha(page).getByRole('button', { name: 'Salvar' }).click();
+  const r = page.getByLabel('Resumo dos estudos');
+  await expect(r).toContainText('1,5 de 3 h');
+  await expect(r).toContainText('70%');
+  await page.getByRole('button', { name: /Direito Civil/ }).click();
+  await folha(page).getByRole('button', { name: 'Excluir' }).click();
+  await expect(page.getByText('Nenhuma sessão registrada.')).toBeVisible();
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await page.getByLabel('Prova objetiva').fill('2027-05-16');
+  await page.goto('/#/agenda/mes/2027-05-16');
+  await expect(page.getByText('Prova objetiva')).toBeVisible();
+  expect((await exportar(page)).dados.study.v[0]).toMatchObject({ data: '2027-01-06', min: 90, d: 'Direito Civil', q: 10, a: 7 });
+});
+
+test('saúde: registrar, limpar e nada de números do corpo', async ({ page }) => {
+  await restaurar(page);
+  await page.goto('/#/saude');
+  await page.getByRole('group', { name: 'Humor' }).getByRole('button', { name: '4' }).click();
+  await page.getByRole('button', { name: 'Houve', exact: true }).click();
+  await page.getByRole('button', { name: 'Bom' }).click();
+  await expect(page.getByText(/peso|caloria|medida|dieta|jejum/i)).toHaveCount(0);
+  expect((await exportar(page)).dados['sau-2027-01'].v).toEqual({ '06': { humor: 4, mov: 'sim', sono: 'bom' } });
+  await page.goto('/#/saude');
+  for (const [g, b] of [['Humor', '4'], ['Movimento', 'Houve'], ['Sono', 'Bom']]) await page.getByRole('group', { name: g }).getByRole('button', { name: b, exact: true }).click();
+  await page.getByRole('button', { name: 'Incluir' }).click();
+  await folha(page).getByLabel('Consulta ou exame').fill('Exame de rotina');
+  await folha(page).getByRole('button', { name: 'Salvar' }).click();
+  await page.getByRole('checkbox', { name: 'Exame de rotina' }).click();
+  const d = (await exportar(page)).dados;
+  expect(d['sau-2027-01'].v).toEqual({});
+  expect(d.consult.v[0]).toMatchObject({ texto: 'Exame de rotina', feito: true });
+});
+
+const TELAS = ['financas', 'estudos', 'saude', 'painel', 'metas', 'metas/g1', 'carreira', 'agenda/semana', 'agenda/mes', 'agenda/tarefas', 'agenda/rotina', 'revisao/2027-01-04', 'habitos', 'mais', 'metas/nova'];
 for (const largura of [360, 390]) for (const cor of ['light', 'dark'] as const)
   test(`sem rolagem lateral, toque de 44 px e letra de 13 px em ${largura} px, ${cor}`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 780 });
