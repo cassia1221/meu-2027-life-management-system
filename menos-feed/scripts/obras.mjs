@@ -1,11 +1,12 @@
 // Baixa as obras de lista-obras.json (Metropolitan Museum e Wikimedia Commons), confere pela API de cada
 // acervo se a peça está em domínio público, converte para WebP e grava a ficha em src/conteudo/obras.json.
 // Uso: node menos-feed/scripts/obras.mjs [id...]   (sem ids, baixa apenas o que ainda falta)
+// Para outro aplicativo do repositório: APP=glow-up node menos-feed/scripts/obras.mjs
 // Atrás de proxy, use NODE_USE_ENV_PROXY=1.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
-const raiz = new URL('..', import.meta.url).pathname, destino = `${raiz}src/conteudo/obras.json`, LADO = 1200;
+const raiz = new URL(`../../${process.env.APP ?? 'menos-feed'}/`, import.meta.url).pathname, destino = `${raiz}src/conteudo/obras.json`, LADO = 1200;
 const lista = JSON.parse(readFileSync(`${raiz}scripts/lista-obras.json`, 'utf8')), so = process.argv.slice(2);
 const feitas = new Map(JSON.parse(readFileSync(destino, 'utf8')).map((o) => [o.id, o]));
 const caminho = (id) => `${raiz}public/obras/${id}.webp`;

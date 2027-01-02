@@ -1,6 +1,6 @@
 # Meu 2027
 
-Este repositório guarda dois aplicativos independentes: o **Meu 2027**, descrito abaixo, e o **Menos Feed, Mais Vida**, de cultura e vida fora da tela, descrito em [menos-feed/LEIAME.md](menos-feed/LEIAME.md). Cada um tem ícone, dados e funcionamento sem internet próprios.
+Este repositório guarda três aplicativos independentes: o **Meu 2027**, descrito abaixo, o **Menos Feed, Mais Vida**, de cultura e vida fora da tela, descrito em [menos-feed/LEIAME.md](menos-feed/LEIAME.md), e o **Glow Up**, de imagem, cuidado e presença, descrito em [glow-up/LEIAME.md](glow-up/LEIAME.md). Cada um tem ícone, dados e funcionamento sem internet próprios.
 
 Aplicativo pessoal de planejamento. Funciona no celular e no computador, inclusive sem internet. Não há servidor, conta nem senha: tudo o que você registra fica guardado só no aparelho.
 
@@ -22,7 +22,7 @@ Abra uma vez com internet. Depois disso, ele funciona sem conexão.
 
 ## O que já funciona
 
-O aplicativo está sendo refeito em três etapas. A versão atual traz Painel, Metas, Decisão de carreira, Agenda, Hábitos, revisão semanal, Finanças, Estudos, Saúde e backup. Conquistas, Glow up, demais revisões e Ajustes entram na Etapa 3. Dados dessas áreas que estejam no seu backup continuam guardados.
+O aplicativo está sendo refeito em três etapas. A versão atual traz Painel, Metas, Decisão de carreira, Agenda, Hábitos, revisão semanal, Finanças, Estudos, Saúde e backup. Conquistas, demais revisões e Ajustes entram na Etapa 3. A tela Glow up, antes prevista aqui, virou o aplicativo próprio. Dados dessas áreas que estejam no seu backup continuam guardados.
 
 ## Fazer backup
 

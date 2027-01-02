@@ -1,0 +1,98 @@
+[
+ {
+  "id": "dossie",
+  "met": 12127,
+  "titulo": "Madame X (Madame Pierre Gautreau)",
+  "autor": "John Singer Sargent",
+  "ano": "1883 a 1884",
+  "acervo": "The Metropolitan Museum of Art, Nova York"
+ },
+ {
+  "id": "visagismo",
+  "commons": "Ghirlandaio-Giovanna Tornabuoni cropped.jpg",
+  "titulo": "Retrato de Giovanna Tornabuoni",
+  "autor": "Domenico Ghirlandaio",
+  "ano": "1489 a 1490",
+  "acervo": "Museo Thyssen-Bornemisza, Madri"
+ },
+ {
+  "id": "cores",
+  "commons": "Cercle chromatique Chevreul 3.jpg",
+  "titulo": "Círculo cromático",
+  "autor": "Michel Eugène Chevreul",
+  "ano": "1861",
+  "acervo": "Gravura de publicação científica francesa"
+ },
+ {
+  "id": "cabelo",
+  "met": 436001,
+  "titulo": "Jo, a bela irlandesa",
+  "autor": "Gustave Courbet",
+  "ano": "1865 a 1866",
+  "acervo": "The Metropolitan Museum of Art, Nova York"
+ },
+ {
+  "id": "beleza",
+  "commons": "Berthe Morisot - Woman at Her Toilette - 1924.127 - Art Institute of Chicago.jpg",
+  "titulo": "Mulher em sua toalete",
+  "autor": "Berthe Morisot",
+  "ano": "1875 a 1880",
+  "acervo": "The Art Institute of Chicago"
+ },
+ {
+  "id": "pele",
+  "met": 459106,
+  "titulo": "A princesa de Broglie",
+  "autor": "Jean-Auguste-Dominique Ingres",
+  "ano": "1851 a 1853",
+  "acervo": "The Metropolitan Museum of Art, Nova York"
+ },
+ {
+  "id": "estilo",
+  "commons": "James Tissot - The Ball.jpg",
+  "titulo": "O baile",
+  "autor": "James Tissot",
+  "ano": "cerca de 1880",
+  "acervo": "Musée d'Orsay, Paris"
+ },
+ {
+  "id": "corpo",
+  "met": 438817,
+  "titulo": "A aula de dança",
+  "autor": "Edgar Degas",
+  "ano": "1874",
+  "acervo": "The Metropolitan Museum of Art, Nova York"
+ },
+ {
+  "id": "presenca",
+  "commons": "Consuelo Vanderbilt.jpg",
+  "titulo": "Consuelo Vanderbilt, duquesa de Marlborough, e seu filho",
+  "autor": "Giovanni Boldini",
+  "ano": "1906",
+  "acervo": "The Metropolitan Museum of Art, Nova York"
+ },
+ {
+  "id": "intelecto",
+  "commons": "Fragonard, The Reader.jpg",
+  "titulo": "A leitora",
+  "autor": "Jean-Honoré Fragonard",
+  "ano": "cerca de 1769",
+  "acervo": "National Gallery of Art, Washington"
+ },
+ {
+  "id": "rotina",
+  "commons": "Jan Vermeer van Delft - Young Woman with a Pearl Necklace - Google Art Project.jpg",
+  "titulo": "Mulher com colar de pérolas",
+  "autor": "Johannes Vermeer",
+  "ano": "cerca de 1664",
+  "acervo": "Gemäldegalerie, Berlim"
+ },
+ {
+  "id": "diario",
+  "commons": "Johannes Vermeer - A Lady Writing - Google Art Project.jpg",
+  "titulo": "Senhora escrevendo",
+  "autor": "Johannes Vermeer",
+  "ano": "cerca de 1665",
+  "acervo": "National Gallery of Art, Washington"
+ }
+]

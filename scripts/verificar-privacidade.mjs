@@ -23,18 +23,23 @@ const visitar = (x, k) => {
     for (const m of x.matchAll(/\d+\.\d{3}/g)) alvos.add(plano(m[0]));
   }
 };
-for (const f of pessoais) visitar(JSON.parse(readFileSync(join('dados', f), 'utf8')).dados, '');
+for (const f of pessoais) {
+  const j = JSON.parse(readFileSync(join('dados', f), 'utf8'));
+  if (j.app !== 'glow-up') { visitar(j.dados, ''); continue; }
+  // O dossiê do Glow Up fala dos mesmos temas dos guias, que são públicos: vale o texto inteiro de cada seção e meta.
+  for (const { k, v } of j.itens) for (const s of k.startsWith('secao:') ? v.itens.map((i) => i.x) : k.startsWith('meta:') ? [v.porque] : []) if (plano(s).split(' ').length >= 3) inteiros.add(plano(s));
+}
 
 const andar = (d) => readdirSync(d).flatMap((f) => { const c = join(d, f); return statSync(c).isDirectory() ? andar(c) : [c]; });
 const rastreados = execSync('git ls-files -co --exclude-standard', { encoding: 'utf8' }).split('\n').filter((f) => f && existsSync(f));
-const arquivos = [...new Set([...rastreados, ...(existsSync('dist') ? andar('dist') : [])])].filter((f) => !/\.(woff2|png)$|package-lock\.json$/.test(f));
+const arquivos = [...new Set([...rastreados, ...(existsSync('dist') ? andar('dist') : [])])].filter((f) => !/\.(woff2|png|webp)$|package-lock\.json$/.test(f));
 let falhas = 0;
 for (const f of arquivos) {
   const t = ` ${plano(readFileSync(f, 'utf8'))} `;
-  // O Menos Feed tem textos de arte e filosofia: palavras soltas e nomes comuns coincidem. Ali vale o texto inteiro.
-  const n = [...(/(^|\/)menos-feed\//.test(f) ? inteiros : alvos)].filter((a) => t.includes(` ${a} `));
+  // Menos Feed e Glow Up têm textos de arte e filosofia: palavras soltas e nomes comuns coincidem. Ali vale o texto inteiro.
+  const n = [...(/(^|\/)(menos-feed|glow-up)\//.test(f) ? inteiros : alvos)].filter((a) => t.includes(` ${a} `));
   if (n.length) { falhas++; console.error(`Dado pessoal em ${f}: ${n.length} ocorrência(s)${process.argv.includes('--detalhe') ? ' ' + n.join(' | ') : ''}`); }
 }
 if (rastreados.some((f) => f.startsWith('dados/'))) { falhas++; console.error('A pasta dados/ não está fora do repositório.'); }
-console.log(falhas ? 'Verificação reprovada.' : `Verificação aprovada: ${alvos.size} trechos pessoais procurados em ${arquivos.length} arquivos, nenhum encontrado.`);
+console.log(falhas ? 'Verificação reprovada.' : `Verificação aprovada: ${alvos.size + inteiros.size} trechos pessoais procurados em ${arquivos.length} arquivos, nenhum encontrado.`);
 process.exit(falhas ? 1 : 0);
